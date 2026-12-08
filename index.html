@@ -227,13 +227,13 @@
 
             <!-- Tab Navigasi Dashboard -->
             <div class="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto border-t border-slate-100 bg-slate-50/70">
-                <button type="button" onclick="switchTab('raport')" id="tab-btn-raport"
-                    class="tab-btn active px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-emerald-700 text-emerald-800 flex items-center gap-2 whitespace-nowrap transition">
-                    <i class="fa-solid fa-file-lines"></i> Raport Nilai
-                </button>
                 <button type="button" onclick="switchTab('biodata')" id="tab-btn-biodata"
-                    class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-emerald-700 flex items-center gap-2 whitespace-nowrap transition">
+                    class="tab-btn active px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-emerald-700 text-emerald-800 flex items-center gap-2 whitespace-nowrap transition">
                     <i class="fa-solid fa-id-card"></i> Biodata Buku Induk
+                </button>
+                <button type="button" onclick="switchTab('raport')" id="tab-btn-raport"
+                    class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-emerald-700 flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-file-lines"></i> Raport Nilai
                 </button>
                 <button type="button" onclick="switchTab('absensi')" id="tab-btn-absensi"
                     class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-emerald-700 flex items-center gap-2 whitespace-nowrap transition">
@@ -255,7 +255,7 @@
             <!-- =============================================================
                  TAB A: RAPORT NILAI (Tampilan Utama & Cetak A4)
             ============================================================== -->
-            <section id="tab-raport" class="print-container bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-8 lg:p-10 fade-in">
+            <section id="tab-raport" class="hidden print-container bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-8 lg:p-10 fade-in">
                 
                 <!-- Kop Surat Resmi Raport -->
                 <div class="border-b-2 border-double border-emerald-900 pb-4 mb-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
@@ -283,17 +283,23 @@
                         <span class="text-slate-500 w-32 shrink-0">Nama Santri</span>
                         <span class="font-bold text-slate-900 uppercase" id="rep-nama">-</span>
                     </div>
-                    <div class="flex justify-between sm:justify-start gap-2">
-                        <span class="text-slate-500 w-32 shrink-0">Tingkat / Jilid</span>
-                        <span class="font-bold text-emerald-800 uppercase" id="rep-tingkat">-</span>
+                    <div class="flex items-center justify-between sm:justify-start gap-2">
+                        <label for="rep-tingkat-select" class="text-slate-500 w-32 shrink-0">Tingkat / Jilid</label>
+                        <select id="rep-tingkat-select" onchange="handleRaportFilterChange()"
+                            class="no-print font-bold text-emerald-800 uppercase bg-white border border-emerald-200 rounded-lg px-2.5 py-1 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </select>
+                        <span id="rep-tingkat-print" class="hidden print-only font-bold text-emerald-800 uppercase">-</span>
                     </div>
                     <div class="flex justify-between sm:justify-start gap-2">
                         <span class="text-slate-500 w-32 shrink-0">No. Induk / NIS</span>
                         <span class="font-semibold text-slate-800" id="rep-nis">-</span>
                     </div>
-                    <div class="flex justify-between sm:justify-start gap-2">
-                        <span class="text-slate-500 w-32 shrink-0">Tahun Pelajaran</span>
-                        <span class="font-semibold text-slate-800" id="rep-tahun">-</span>
+                    <div class="flex items-center justify-between sm:justify-start gap-2">
+                        <label for="rep-tahun-select" class="text-slate-500 w-32 shrink-0">Tahun Pelajaran</label>
+                        <select id="rep-tahun-select" onchange="handleRaportFilterChange()"
+                            class="no-print font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </select>
+                        <span id="rep-tahun-print" class="hidden print-only font-semibold text-slate-800">-</span>
                     </div>
                 </div>
 
@@ -446,7 +452,7 @@
             <!-- =============================================================
                  TAB B: BIODATA BUKU INDUK SANTRI
             ============================================================== -->
-            <section id="tab-biodata" class="hidden bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-8 fade-in">
+            <section id="tab-biodata" class="bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-8 fade-in">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200">
                     <div>
                         <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -637,6 +643,241 @@
         let currentSession = null;
         let isDemoMode = false;
         let cachedLoginRows = [];
+        let activeStudentBundle = null;
+
+        const DEFAULT_TINGKAT_OPTIONS = [
+            'PAUD',
+            'JILID 1',
+            'JILID 2',
+            'JILID 3',
+            'JILID 4',
+            'JILID 5',
+            "AL QUR'AN 1",
+            "AL QUR'AN 2",
+            "AL QUR'AN 3",
+            'TAHAP 1',
+            'TAHAP 2',
+            'TAHFIDZ'
+        ];
+
+        const DEFAULT_TAHUN_OPTIONS = ['2025', '2026', '2027', '2028', '2029', '2030'];
+
+        function populateRaportDropdowns(tingkatOptions, selectedTingkat, tahunOptions, selectedTahun) {
+            const tingkatSelect = document.getElementById('rep-tingkat-select');
+            const tingkatPrint = document.getElementById('rep-tingkat-print');
+            const tahunSelect = document.getElementById('rep-tahun-select');
+            const tahunPrint = document.getElementById('rep-tahun-print');
+
+            const mergedTingkat = [];
+            const seenTingkat = new Set();
+            [...(tingkatOptions || []), selectedTingkat].forEach(val => {
+                const clean = String(val || '').trim();
+                if (!clean) return;
+                const key = norm(clean);
+                if (!seenTingkat.has(key)) {
+                    seenTingkat.add(key);
+                    mergedTingkat.push(clean);
+                }
+            });
+
+            if (tingkatSelect) {
+                tingkatSelect.innerHTML = mergedTingkat.map(opt => {
+                    const isMatch = selectedTingkat && norm(opt) === norm(selectedTingkat);
+                    return `<option value="${escapeHtml(opt)}" ${isMatch ? 'selected' : ''}>${escapeHtml(opt)}</option>`;
+                }).join('');
+                if (!tingkatSelect.value && mergedTingkat.length > 0) {
+                    tingkatSelect.value = mergedTingkat[0];
+                }
+            }
+            if (tingkatPrint) {
+                tingkatPrint.textContent = (tingkatSelect && tingkatSelect.value) || selectedTingkat || '-';
+            }
+
+            const mergedTahun = [...DEFAULT_TAHUN_OPTIONS];
+            const seenTahun = new Set(mergedTahun.map(y => norm(y)));
+            [...(tahunOptions || []), selectedTahun].forEach(val => {
+                const clean = String(val || '').trim();
+                if (!clean) return;
+                const key = norm(clean);
+                if (!seenTahun.has(key)) {
+                    seenTahun.add(key);
+                    mergedTahun.push(clean);
+                }
+            });
+
+            if (tahunSelect) {
+                tahunSelect.innerHTML = mergedTahun.map(opt => {
+                    const isMatch = selectedTahun && norm(opt) === norm(selectedTahun);
+                    return `<option value="${escapeHtml(opt)}" ${isMatch ? 'selected' : ''}>${escapeHtml(opt)}</option>`;
+                }).join('');
+                if (!tahunSelect.value && mergedTahun.length > 0) {
+                    tahunSelect.value = mergedTahun[0];
+                }
+            }
+            if (tahunPrint) {
+                tahunPrint.textContent = (tahunSelect && tahunSelect.value) || selectedTahun || '-';
+            }
+        }
+
+        function collectAvailableTingkatAndTahun(allGradeRowsArrays, indukRows, loginRows, indukRow, gradeRow) {
+            const tingkatList = [...DEFAULT_TINGKAT_OPTIONS];
+            const tahunList = [...DEFAULT_TAHUN_OPTIONS];
+
+            const pushTingkat = (v) => {
+                const clean = String(v || '').trim();
+                if (!clean) return;
+                if (!tingkatList.some(item => norm(item) === norm(clean))) {
+                    tingkatList.push(clean);
+                }
+            };
+
+            const pushTahun = (v) => {
+                const clean = String(v || '').trim();
+                if (!clean) return;
+                if (!tahunList.some(item => norm(item) === norm(clean))) {
+                    tahunList.push(clean);
+                }
+            };
+
+            (indukRows || []).forEach(r => {
+                pushTingkat(getColValue(r, ['TINGKAT'], 6));
+                pushTahun(getColValue(r, ['TAHUN'], 7));
+            });
+
+            (loginRows || []).forEach(r => {
+                pushTingkat(r.raw[5] || getColValue(r, ['TINGKAT']));
+                pushTahun(r.raw[6] || getColValue(r, ['TAHUN']));
+            });
+
+            (allGradeRowsArrays || []).forEach(rows => {
+                (rows || []).forEach(r => {
+                    pushTingkat(getColValue(r, ['TINGKAT']));
+                    pushTahun(getColValue(r, ['TAHUN']));
+                });
+            });
+
+            pushTingkat(getColValue(indukRow, ['TINGKAT'], 6));
+            pushTahun(getColValue(indukRow, ['TAHUN'], 7));
+            pushTingkat(getColValue(gradeRow, ['TINGKAT']));
+            pushTahun(getColValue(gradeRow, ['TAHUN']));
+
+            return { tingkatList, tahunList };
+        }
+
+        function findMatchingGradeRow(rows, tabName, studentNameNorm, selectedTingkat, selectedTahun) {
+            if (!Array.isArray(rows) || rows.length === 0) return null;
+            const tingkatIdx = tabName === 'JLD2-5' ? 5 : 3;
+            const tahunIdx = tabName === 'JLD2-5' ? 6 : 4;
+            const nameIdx = tabName === 'JLD2-5' ? 4 : 2;
+
+            const targetTingkatNorm = norm(selectedTingkat);
+            const targetTahunNorm = norm(selectedTahun);
+
+            const byStudent = rows.filter(r => norm(getColValue(r, ['NAMA SANTRI'], nameIdx)) === studentNameNorm);
+            if (byStudent.length === 0) return null;
+
+            const exactMatch = byStudent.find(r => {
+                const rTingkat = norm(getColValue(r, ['TINGKAT'], tingkatIdx));
+                const rTahun = norm(getColValue(r, ['TAHUN'], tahunIdx));
+                const tingkatOk = !targetTingkatNorm || !rTingkat || rTingkat === targetTingkatNorm;
+                const tahunOk = !targetTahunNorm || !rTahun || rTahun === targetTahunNorm;
+                return tingkatOk && tahunOk;
+            });
+            if (exactMatch) return exactMatch;
+
+            const byYear = byStudent.find(r => {
+                const rTahun = norm(getColValue(r, ['TAHUN'], tahunIdx));
+                return !targetTahunNorm || !rTahun || rTahun === targetTahunNorm;
+            });
+            if (byYear) return byYear;
+
+            return byStudent[byStudent.length - 1];
+        }
+
+        async function handleRaportFilterChange() {
+            const tingkatSelect = document.getElementById('rep-tingkat-select');
+            const tahunSelect = document.getElementById('rep-tahun-select');
+            const tingkatPrint = document.getElementById('rep-tingkat-print');
+            const tahunPrint = document.getElementById('rep-tahun-print');
+
+            const chosenTingkat = tingkatSelect ? tingkatSelect.value : '';
+            const chosenTahun = tahunSelect ? tahunSelect.value : '';
+
+            if (tingkatPrint) tingkatPrint.textContent = chosenTingkat || '-';
+            if (tahunPrint) tahunPrint.textContent = chosenTahun || '-';
+
+            if (!activeStudentBundle) return;
+
+            if (activeStudentBundle.isDemo) {
+                const demo = activeStudentBundle.demo;
+                const selectedSession = {
+                    ...currentSession,
+                    tingkat: chosenTingkat || demo.login.tingkat,
+                    tahun: chosenTahun || demo.login.tahun
+                };
+                renderRaportLive(
+                    selectedSession,
+                    resolveGradeSheetTab(selectedSession.tingkat),
+                    null,
+                    null,
+                    null,
+                    activeStudentBundle.absenSummary,
+                    []
+                );
+                // Kembalikan nilai demo jika tingkat & tahun sesuai bawaan demo
+                if (norm(selectedSession.tingkat) === norm(demo.login.tingkat) && norm(selectedSession.tahun) === norm(demo.login.tahun)) {
+                    renderDemoDashboard(demo);
+                } else {
+                    document.getElementById('rep-nama').textContent = demo.login.username;
+                    document.getElementById('rep-nis').textContent = demo.login.nis;
+                    document.getElementById('raport-empty-warning').classList.remove('hidden');
+                    document.getElementById('tahfidz-progress-card').classList.add('hidden');
+                    document.getElementById('raport-table-body').innerHTML = `
+                        <tr>
+                            <td colspan="4" class="py-8 text-center text-slate-400">
+                                Belum ada data demo untuk tingkat <strong>${escapeHtml(selectedSession.tingkat)}</strong> tahun <strong>${escapeHtml(selectedSession.tahun)}</strong>.
+                            </td>
+                        </tr>
+                    `;
+                    document.getElementById('raport-table-foot').innerHTML = '';
+                }
+                return;
+            }
+
+            const {
+                session,
+                studentNameNorm,
+                indukMatch,
+                ortuRows,
+                absenSummary,
+                ttdRows,
+                gradeSheetCache
+            } = activeStudentBundle;
+
+            const targetTab = resolveGradeSheetTab(chosenTingkat || session.tingkat);
+            let rowsForTab = gradeSheetCache[targetTab];
+
+            if (!rowsForTab) {
+                try {
+                    rowsForTab = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, targetTab);
+                } catch (_) {
+                    rowsForTab = [];
+                }
+                gradeSheetCache[targetTab] = rowsForTab;
+            }
+
+            const matchingOrtu = (ortuRows || []).filter(r => norm(getColValue(r, ['NAMA SANTRI'], 2)) === studentNameNorm);
+            const ortuMatch = matchingOrtu.length > 0 ? matchingOrtu[matchingOrtu.length - 1] : null;
+            const gradeMatch = findMatchingGradeRow(rowsForTab, targetTab, studentNameNorm, chosenTingkat, chosenTahun);
+
+            const activeFilterSession = {
+                ...session,
+                tingkat: chosenTingkat || session.tingkat,
+                tahun: chosenTahun || session.tahun
+            };
+
+            renderRaportLive(activeFilterSession, targetTab, gradeMatch, ortuMatch, indukMatch, absenSummary, ttdRows, true);
+        }
 
         // ===================================================================
         // 2. DATA DEMO (FALLBACK JIKA SHEET PRIVAT / UNTUK UJI COBA)
@@ -798,10 +1039,6 @@
         // ===================================================================
         // 3. HELPER GOOGLE VISUALIZATION API (GVIZ)
         // ===================================================================
-        /**
-         * Mengambil data dari Google Sheets publik melalui endpoint gviz/tq
-         * Menggunakan fallback JSONP-style script injection jika fetch terkena CORS di lingkungan tertentu
-         */
         async function fetchSheetData(spreadsheetId, sheetName) {
             const encodedSheet = encodeURIComponent(sheetName);
             const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:json&sheet=${encodedSheet}`;
@@ -821,9 +1058,9 @@
 
         /**
          * Mem-parsing string response Google Visualization API menjadi array objek
+         * Mendukung struktur header 1 baris maupun header bertingkat 2 baris (kelompok + sub-kolom)
          */
         function parseGvizResponse(rawText) {
-            // Cek jika Google mengembalikan halaman login HTML (artinya sheet belum publik)
             if (rawText.trim().startsWith('<!DOCTYPE html>') || rawText.includes('ServiceLogin')) {
                 throw new Error('SHEET_PRIVATE');
             }
@@ -844,54 +1081,143 @@
             const cols = parsed.table.cols || [];
             const rows = parsed.table.rows || [];
 
-            // Ekstrak header kolom
-            const headers = cols.map((col, idx) => {
+            let headers = cols.map((col, idx) => {
                 const label = (col.label || '').trim();
                 return label || `COL_${idx}`;
             });
 
-            // Ubah setiap baris menjadi objek { headers, valuesArray, map }
-            return rows.map(row => {
+            const extractCellString = (cell) => {
+                if (!cell || cell.v === null || cell.v === undefined) return '';
+                if (typeof cell.v === 'string' && cell.v.startsWith('Date(') && cell.f) {
+                    return String(cell.f).trim();
+                }
+                return String(cell.f !== undefined && cell.f !== null && typeof cell.v === 'object' ? cell.f : cell.v).trim();
+            };
+
+            const rawMatrix = rows.map(row => {
                 const cells = row.c || [];
-                const valuesArray = cols.map((_, idx) => {
-                    const cell = cells[idx];
-                    if (!cell || cell.v === null || cell.v === undefined) return '';
-                    // Gunakan formatted value (f) jika ada untuk tanggal/angka terformat, atau raw value (v)
-                    if (typeof cell.v === 'string' && cell.v.startsWith('Date(') && cell.f) {
-                        return cell.f;
+                return cols.map((_, idx) => extractCellString(cells[idx]));
+            });
+
+            // Jika label kolom GViz kosong/generik atau berisi gabungan dua baris header dari Google Sheets,
+            // normalisasikan agar baris header kelompok & sub-kolom terbaca konsisten
+            const allGeneric = headers.every(h => /^COL_\d+$/.test(h));
+            let dataStartIndex = 0;
+            let subHeaderRow = [];
+
+            if (allGeneric && rawMatrix.length > 0) {
+                const firstRowJoined = norm(rawMatrix[0].join(' '));
+                if (firstRowJoined.includes('NAMA') || firstRowJoined.includes('INDUK') || firstRowJoined.includes('STATUS') || firstRowJoined.includes('USERNAME')) {
+                    headers = rawMatrix[0].map((val, idx) => val || `COL_${idx}`);
+                    dataStartIndex = 1;
+
+                    // Periksa baris berikutnya apakah merupakan sub-header (misal: NAMA, AGAMA, PEKERJAAN, PENDIDIKAN)
+                    if (rawMatrix.length > 1) {
+                        const secondRowJoined = norm(rawMatrix[1].join(' '));
+                        if (
+                            secondRowJoined.includes('PEKERJAAN') ||
+                            secondRowJoined.includes('PENDIDIKAN') ||
+                            (secondRowJoined.includes('NAMA') && secondRowJoined.includes('AGAMA'))
+                        ) {
+                            subHeaderRow = rawMatrix[1];
+                            dataStartIndex = 2;
+                        }
                     }
-                    return String(cell.f !== undefined && cell.f !== null && typeof cell.v === 'object' ? cell.f : cell.v).trim();
-                });
+                }
+            } else if (!allGeneric && rawMatrix.length > 0) {
+                // Kasus ketika Google Visualization menggabungkan baris 1 sebagai col.label, dan baris 2 adalah sub-header
+                const firstRowJoined = norm(rawMatrix[0].join(' '));
+                if (
+                    firstRowJoined.includes('PEKERJAAN') ||
+                    firstRowJoined.includes('PENDIDIKAN') ||
+                    (firstRowJoined.includes('NAMA') && firstRowJoined.includes('AGAMA'))
+                ) {
+                    subHeaderRow = rawMatrix[0];
+                    dataStartIndex = 1;
+                }
+            }
+
+            // Bangun label gabungan kelompok + sub-kolom
+            let activeGroupHeader = '';
+            const combinedHeaders = headers.map((h, idx) => {
+                const isBaseGeneric = /^COL_\d+$/.test(h);
+                const subVal = (subHeaderRow[idx] || '').trim();
+
+                if (!isBaseGeneric) {
+                    const upperH = norm(h);
+                    if (upperH.includes('AYAH') || upperH.includes('WALI')) {
+                        activeGroupHeader = 'AYAH/WALI SANTRI';
+                    } else if (upperH === 'IBU' || upperH.startsWith('IBU ')) {
+                        activeGroupHeader = 'IBU';
+                    } else if (
+                        upperH.includes('ALAMAT') ||
+                        upperH.includes('TANGGAL') ||
+                        upperH.includes('KETERANGAN') ||
+                        upperH.includes('TINGKAT')
+                    ) {
+                        activeGroupHeader = '';
+                    }
+                }
+
+                if (subVal && activeGroupHeader) {
+                    return `${activeGroupHeader} - ${subVal}`;
+                }
+                if (subVal && isBaseGeneric) {
+                    return subVal;
+                }
+                if (!isBaseGeneric && activeGroupHeader && !norm(h).includes(norm(activeGroupHeader))) {
+                    return `${activeGroupHeader} - ${h}`;
+                }
+                return h;
+            });
+
+            return rawMatrix.slice(dataStartIndex).map(valuesArray => {
+                const rowJoined = norm(valuesArray.join(' '));
+                if (!rowJoined) return null;
+                if (rowJoined.includes('NO. INDUK') && rowJoined.includes('NAMA SANTRI') && rowJoined.includes('AYAH')) {
+                    return null;
+                }
 
                 const rowMap = {};
+                combinedHeaders.forEach((h, idx) => {
+                    if (h && rowMap[norm(h)] === undefined) {
+                        rowMap[norm(h)] = valuesArray[idx];
+                    }
+                });
                 headers.forEach((h, idx) => {
-                    if (h) rowMap[h.toUpperCase()] = valuesArray[idx];
+                    if (h && rowMap[norm(h)] === undefined) {
+                        rowMap[norm(h)] = valuesArray[idx];
+                    }
                 });
 
                 return {
-                    headers,
+                    headers: combinedHeaders,
+                    baseHeaders: headers,
+                    subHeaders: subHeaderRow,
                     raw: valuesArray,
                     map: rowMap
                 };
-            });
+            }).filter(Boolean);
         }
 
-        // Normalisasi string untuk pencocokan nama santri yang toleran spasi & huruf besar/kecil
+        // Normalisasi string untuk pencocokan nama santri & header yang toleran spasi, tanda baca, & karakter mirip
         function norm(str) {
-            return String(str || '').replace(/\s+/g, ' ').trim().toUpperCase();
+            return String(str || '')
+                .replace(/Т/g, 'T')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toUpperCase();
         }
 
-        // Mencari nilai kolom berdasarkan kata kunci header (fleksibel terhadap variasi penulisan header di sheet)
+        // Mencari nilai kolom berdasarkan kata kunci header
         function getColValue(rowObj, keywords, fallbackIndex = -1) {
             if (!rowObj) return '';
             const keys = Object.keys(rowObj.map);
             for (const kw of keywords) {
                 const target = kw.toUpperCase();
-                // Exact match dulu
                 if (rowObj.map[target] !== undefined && rowObj.map[target] !== '') {
                     return rowObj.map[target];
                 }
-                // Partial match
                 const foundKey = keys.find(k => k.includes(target));
                 if (foundKey && rowObj.map[foundKey] !== '') {
                     return rowObj.map[foundKey];
@@ -906,7 +1232,6 @@
         // ===================================================================
         // 4. LOGIKA AUTENTIKASI & LOGIN
         // ===================================================================
-        // Memuat daftar nama santri secara dinamis dari tab 'Login' Google Sheets
         async function populateStudentDropdown(forceRefresh = false) {
             const selectEl = document.getElementById('username');
             const helperEl = document.getElementById('student-list-helper');
@@ -930,7 +1255,6 @@
 
                 cachedLoginRows = rows;
 
-                // Ambil nama santri unik (abaikan baris kosong atau baris header duplikat)
                 const seenNames = new Set();
                 const studentNames = [];
 
@@ -1022,13 +1346,11 @@
             document.getElementById('login-alert').classList.add('hidden');
 
             try {
-                // Ambil data dari tab 'Login' (gunakan cache jika sudah dimuat, atau ambil ulang)
                 const loginRows = (cachedLoginRows.length > 0)
                     ? cachedLoginRows
                     : await fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Login');
                 cachedLoginRows = loginRows;
 
-                // Cari kecocokan username (case-insensitive) & password (exact/trimmed)
                 const matchedRow = loginRows.find(r => {
                     const u = norm(r.raw[0] || getColValue(r, ['USERNAME', 'NAMA SANTRI', 'NAMA']));
                     const p = String(r.raw[1] || getColValue(r, ['PASSWORD', 'SANDI'])).trim();
@@ -1054,7 +1376,6 @@
                     isDemo: false
                 };
 
-                // Cek status santri jika dinonaktifkan
                 if (norm(userSession.status) === 'NONAKTIF' || norm(userSession.status) === 'KELUAR') {
                     showLoginAlert(
                         'warning',
@@ -1088,7 +1409,6 @@
             }
         });
 
-        // Masuk menggunakan Akun Demo
         function loginDemo(type) {
             const demo = DEMO_DATA[type] || DEMO_DATA.PAUD;
             isDemoMode = true;
@@ -1097,7 +1417,6 @@
             openDashboard(currentSession);
         }
 
-        // Keluar (Logout)
         function logout() {
             currentSession = null;
             isDemoMode = false;
@@ -1122,7 +1441,6 @@
             if (t.includes('2') || t.includes('3') || t.includes('4') || t.includes('5') || t.includes('JLD2') || t.includes('JILID 2')) {
                 return 'JLD2-5';
             }
-            // Default: PAUD / JILID 1
             return 'PAUD-JLD1';
         }
 
@@ -1135,7 +1453,6 @@
             document.getElementById('dashboard-loader').classList.remove('hidden');
             document.getElementById('dashboard-content').classList.add('hidden');
 
-            // Tampilkan badge mode demo jika aktif
             const demoBadge = document.getElementById('demo-indicator');
             if (session.isDemo) {
                 demoBadge.classList.remove('hidden');
@@ -1145,7 +1462,6 @@
 
             document.getElementById('nav-santri-subtitle').textContent = `${session.username} • ${session.tingkat || 'Santri'}`;
 
-            // Jika Mode Demo
             if (session.isDemo) {
                 const demo = DEMO_DATA[session.demoType || 'PAUD'];
                 renderDemoDashboard(demo);
@@ -1154,36 +1470,54 @@
                 return;
             }
 
-            // Mode Live Google Sheets
             try {
-                const targetGradeTab = resolveGradeSheetTab(session.tingkat);
+                const defaultTabForFetch = resolveGradeSheetTab(session.tingkat);
 
-                // Fetch paralel seluruh sheet yang diperlukan
-                const [gradeRows, ortuRows, absensiRows, indukRows, ttdRows] = await Promise.all([
-                    fetchSheetData(SPREADSHEET_AKADEMIK_ID, targetGradeTab).catch(() => []),
+                const [defaultGradeRows, ortuRows, absensiRows, indukPrimaryRows, indukAltRows, ttdRows] = await Promise.all([
+                    fetchSheetData(SPREADSHEET_AKADEMIK_ID, defaultTabForFetch).catch(() => []),
                     fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Nasihat ORTU').catch(() => []),
                     fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Absensi').catch(() => []),
                     fetchSheetData(SPREADSHEET_INDUK_ID, 'Buku Induk').catch(() => []),
+                    fetchSheetData(SPREADSHEET_INDUK_ID, 'Buku Induk1').catch(() => []),
                     fetchSheetData(SPREADSHEET_INDUK_ID, 'TTD').catch(() => [])
                 ]);
-
+                const indukRows = indukPrimaryRows.length > 0 ? indukPrimaryRows : indukAltRows;
                 const studentNameNorm = norm(session.username);
-                const studentYearNorm = norm(session.tahun);
 
-                // 1. Cari data di Buku Induk
+                // 1. Cari data di Buku Induk terlebih dahulu sebagai acuan default Tingkat & Tahun Pelajaran
                 const indukMatch = indukRows.find(r => {
                     const n = norm(getColValue(r, ['NAMA SANTRI', 'NAMA LENGKAP'], 3));
                     const nis = norm(getColValue(r, ['NO. INDUK', 'NO INDUK', 'NIS'], 0));
                     return n === studentNameNorm || (session.nis && nis === norm(session.nis));
                 });
 
-                // 2. Cari data Nilai pada tab tingkat yang sesuai (ambil entri terbaru jika ada lebih dari satu)
-                const matchingGrades = gradeRows.filter(r => {
-                    const n = norm(getColValue(r, ['NAMA SANTRI'], targetGradeTab === 'JLD2-5' ? 4 : 2));
-                    const thn = norm(getColValue(r, ['TAHUN'], targetGradeTab === 'JLD2-5' ? 6 : 4));
-                    return n === studentNameNorm && (!studentYearNorm || !thn || thn === studentYearNorm);
-                });
-                const gradeMatch = matchingGrades.length > 0 ? matchingGrades[matchingGrades.length - 1] : null;
+                const indukTingkat = getColValue(indukMatch, ['TINGKAT'], 6);
+                const indukTahun = getColValue(indukMatch, ['TAHUN'], 7);
+                const defaultTingkat = indukTingkat || session.tingkat || 'PAUD';
+                const defaultTahun = indukTahun || session.tahun || '2025';
+
+                const targetGradeTab = resolveGradeSheetTab(defaultTingkat);
+                let gradeRows = defaultGradeRows;
+                if (targetGradeTab !== defaultTabForFetch) {
+                    gradeRows = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, targetGradeTab).catch(() => []);
+                }
+
+                const gradeSheetCache = {
+                    [defaultTabForFetch]: defaultGradeRows,
+                    [targetGradeTab]: gradeRows
+                };
+
+                const { tingkatList, tahunList } = collectAvailableTingkatAndTahun(
+                    [defaultGradeRows, gradeRows],
+                    indukRows,
+                    cachedLoginRows,
+                    indukMatch,
+                    null
+                );
+                populateRaportDropdowns(tingkatList, defaultTingkat, tahunList, defaultTahun);
+
+                // 2. Cari data Nilai pada tab tingkat yang sesuai
+                const gradeMatch = findMatchingGradeRow(gradeRows, targetGradeTab, studentNameNorm, defaultTingkat, defaultTahun);
 
                 // 3. Cari Nasihat Orang Tua
                 const matchingOrtu = ortuRows.filter(r => {
@@ -1196,13 +1530,32 @@
                 const studentAbsensi = absensiRows.filter(r => {
                     const n = norm(getColValue(r, ['NAMA SANTRI'], 2));
                     const thn = norm(getColValue(r, ['TAHUN'], 4));
-                    return n === studentNameNorm && (!studentYearNorm || !thn || thn === studentYearNorm);
+                    return n === studentNameNorm && (!norm(defaultTahun) || !thn || thn === norm(defaultTahun));
                 });
 
-                // Render masing-masing bagian
                 renderBiodata(session, indukMatch);
-                const absenSummary = renderAbsensi(session, studentAbsensi);
-                renderRaportLive(session, targetGradeTab, gradeMatch, ortuMatch, indukMatch, absenSummary, ttdRows);
+                const absenSummary = renderAbsensi({ ...session, tahun: defaultTahun }, studentAbsensi);
+
+                activeStudentBundle = {
+                    isDemo: false,
+                    session,
+                    studentNameNorm,
+                    indukMatch,
+                    ortuRows,
+                    absenSummary,
+                    ttdRows,
+                    gradeSheetCache
+                };
+
+                renderRaportLive(
+                    { ...session, tingkat: defaultTingkat, tahun: defaultTahun },
+                    targetGradeTab,
+                    gradeMatch,
+                    ortuMatch,
+                    indukMatch,
+                    absenSummary,
+                    ttdRows
+                );
 
             } catch (err) {
                 console.error('Error saat memuat dashboard:', err);
@@ -1223,33 +1576,36 @@
         // ===================================================================
         // 7. RENDER RAPORT NILAI (LIVE GOOGLE SHEETS)
         // ===================================================================
-        function renderRaportLive(session, tabName, gradeRow, ortuRow, indukRow, absenSummary, ttdRows) {
+        function renderRaportLive(session, tabName, gradeRow, ortuRow, indukRow, absenSummary, ttdRows, preserveDropdowns = false) {
             const warningEl = document.getElementById('raport-empty-warning');
             const tahfidzCard = document.getElementById('tahfidz-progress-card');
             tahfidzCard.classList.add('hidden');
 
-            // Tanggal cetak dokumen
             const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
             document.getElementById('raport-doc-date').textContent = `Dicetak: ${todayStr}`;
 
-            // Identitas Header Raport
             const namaSantri = getColValue(indukRow, ['NAMA SANTRI'], 3) || session.username;
             const nisSantri = session.nis || getColValue(indukRow, ['NO. INDUK', 'INDUK'], 0) || getColValue(gradeRow, ['NIS'], 1) || '-';
-            const tingkatSantri = session.tingkat || getColValue(gradeRow, ['TINGKAT']) || getColValue(indukRow, ['TINGKAT'], 6) || '-';
-            const tahunSantri = session.tahun || getColValue(gradeRow, ['TAHUN']) || getColValue(indukRow, ['TAHUN'], 7) || '-';
+            const tingkatSantri = session.tingkat || getColValue(indukRow, ['TINGKAT'], 6) || getColValue(gradeRow, ['TINGKAT']) || '-';
+            const tahunSantri = session.tahun || getColValue(indukRow, ['TAHUN'], 7) || getColValue(gradeRow, ['TAHUN']) || '-';
 
             document.getElementById('rep-nama').textContent = namaSantri;
             document.getElementById('rep-nis').textContent = nisSantri;
-            document.getElementById('rep-tingkat').textContent = tingkatSantri;
-            document.getElementById('rep-tahun').textContent = tahunSantri;
 
-            // Isi Absensi Singkat di Raport
+            if (!preserveDropdowns) {
+                populateRaportDropdowns(DEFAULT_TINGKAT_OPTIONS, tingkatSantri, DEFAULT_TAHUN_OPTIONS, tahunSantri);
+            } else {
+                const tPrint = document.getElementById('rep-tingkat-print');
+                const yPrint = document.getElementById('rep-tahun-print');
+                if (tPrint) tPrint.textContent = tingkatSantri;
+                if (yPrint) yPrint.textContent = tahunSantri;
+            }
+
             document.getElementById('rep-absen-sakit').textContent = absenSummary.sakit;
             document.getElementById('rep-absen-ijin').textContent = absenSummary.ijin;
             document.getElementById('rep-absen-lain').textContent = absenSummary.lain;
 
-            // Nasihat Orang Tua
-            const namaOrtu = getColValue(ortuRow, ['NAMA ORANG TUA', 'ORANG TUA'], 1) || getColValue(indukRow, ['NAMA AYAH', 'AYAH'], 14) || '';
+            const namaOrtu = getColValue(ortuRow, ['NAMA ORANG TUA', 'ORANG TUA'], 1) || getParentSubColumnValue(indukRow, ['AYAH/WALI SANTRI', 'AYAH'], ['NAMA'], 14) || '';
             const nasihatOrtu = getColValue(ortuRow, ['NASIHAT ORANG TUA', 'NASIHAT'], 5) || 'Mohon doa dan bimbingan berkelanjutan dari Ustadzah.';
             document.getElementById('rep-nasihat-ortu').textContent = nasihatOrtu;
             document.getElementById('rep-nama-ortu-label').textContent = namaOrtu ? `(${namaOrtu})` : '';
@@ -1270,18 +1626,11 @@
 
             warningEl.classList.add('hidden');
 
-            // Struktur Pemetaan Kolom Berdasarkan Tab Tingkat
             let sections = [];
             let guruPenilai = '';
             let nasihatGuru = '';
 
             if (tabName === 'PAUD-JLD1') {
-                // Tab 'PAUD-JLD1': 0:Timestamp, 1:NAMA GURU PENILAI, 2:NAMA SANTRI, 3:TINGKAT, 4:TAHUN,
-                // 5..8: MATERI POKOK (Kelancaran, Fashohah, Tajwid, Suara dan Lagu)
-                // 9..15: MATERI PENUNJANG (Hafalan Surat, Bacaan Sholat, Praktek Sholat, Doa Harian, Adab Harian, Menulis Huruf Arab, Aqidah Islamiyah)
-                // 16..17: MATERI LOKAL (Hadits Nabi, Bahasa Arab)
-                // 18..22: AKHLAQ KESEHARIAN (Kebersihan & Kerapian, Kedisiplinan, Akhlaq Kepada Ustadz/ah, Akhlaq Kepada Teman, Akhlaq Ketika Belajar)
-                // 23: NASIHAT GURU
                 guruPenilai = getColValue(gradeRow, ['NAMA GURU PENILAI', 'GURU'], 1);
                 nasihatGuru = getColValue(gradeRow, ['NASIHAT GURU', 'NASIHAT'], 23);
                 sections = [
@@ -1325,10 +1674,6 @@
                     }
                 ];
             } else if (tabName === 'JLD2-5') {
-                // Tab 'JLD2-5': 0:Timestamp, 1:NIS, 2:Nama, 3:Email, 4:NAMA SANTRI, 5:TINGKAT, 6:TAHUN,
-                // 7..10: MATERI POKOK (4 aspek), 11..16: MATERI PENUNJANG (6 aspek),
-                // 17: MATERI LOKAL (Asmaul Husna), 18..22: AKHLAQ KESEHARIAN (5 aspek),
-                // 23: NAMA GURU PENILAI, 24: NASIHAT GURU
                 guruPenilai = getColValue(gradeRow, ['NAMA GURU PENILAI', 'GURU'], 23);
                 nasihatGuru = getColValue(gradeRow, ['NASIHAT GURU', 'NASIHAT'], 24);
                 sections = [
@@ -1370,10 +1715,6 @@
                     }
                 ];
             } else if (tabName === 'ALQ1-3') {
-                // Tab 'ALQ1-3': 0:Timestamp, 1:NAMA GURU PENILAI, 2:NAMA SANTRI, 3:TINGKAT, 4:TAHUN,
-                // 5..8: MATERI POKOK (Fashohah, Tajwid, Ghorib & Musykilat, Suara & Lagu)
-                // 9..16: MATERI PENUNJANG (Teori Tajwid, Hafalan Ayat Pilihan, Amalan Ibadah Sholat, Menulis Huruf Arab, Aqidah Islamiyah, Akhlaqul Karimah, Hafalan Surat Pendek, Hafalan Doa Harian)
-                // 17..21: AKHLAQ KESEHARIAN (5 aspek), 22: NASIHAT GURU
                 guruPenilai = getColValue(gradeRow, ['NAMA GURU PENILAI', 'GURU'], 1);
                 nasihatGuru = getColValue(gradeRow, ['NASIHAT GURU', 'NASIHAT'], 22);
                 sections = [
@@ -1411,10 +1752,6 @@
                     }
                 ];
             } else if (tabName === 'TAHFIDZ') {
-                // Tab 'TAHFIDZ': 0:Timestamp, 1:NAMA GURU PENILAI, 2:NAMA SANTRI, 3:TINGKAT, 4:TAHUN,
-                // 5..9: MATERI POKOK (Kelancaran, Fashohah, Makhorijul Huruf, Tajwid, Adab)
-                // 10..11: MATERI PENUNJANG (Capaian Surah Hafalan, Batasan Surah Hafalan)
-                // 12: CATATAN GURU, 13: Capaian Surah ke-, 14: Batasan Surah ke-
                 guruPenilai = getColValue(gradeRow, ['NAMA GURU PENILAI', 'GURU'], 1);
                 nasihatGuru = getColValue(gradeRow, ['CATATAN GURU', 'NASIHAT'], 12);
 
@@ -1423,7 +1760,6 @@
                 const capaianKe = parseFloat(getColValue(gradeRow, ['CAPAIAN SURAH KE'], 13)) || 0;
                 const batasanKe = parseFloat(getColValue(gradeRow, ['BATASAN SURAH KE'], 14)) || 0;
 
-                // Tampilkan Progres Bar Tahfidz
                 renderTahfidzProgress(capaianSurahText, batasanSurahText, capaianKe, batasanKe);
 
                 sections = [
@@ -1452,7 +1788,6 @@
             renderSignatures(guruPenilai, ttdRows);
         }
 
-        // Membersihkan label header Google Form yang panjang (misal "MATERI POKOK [Kelancaran]" -> "Kelancaran")
         function cleanHeaderName(headerStr, fallback) {
             if (!headerStr || headerStr.startsWith('COL_')) return fallback;
             const bracketMatch = headerStr.match(/\[(.*?)\]/);
@@ -1462,7 +1797,6 @@
             return headerStr.trim();
         }
 
-        // Render Progres Bar Tahfidz
         function renderTahfidzProgress(capaianText, batasanText, capaianKe, batasanKe) {
             const card = document.getElementById('tahfidz-progress-card');
             card.classList.remove('hidden');
@@ -1480,7 +1814,6 @@
             document.getElementById('tahfidz-progress-bar').style.width = `${pct}%`;
         }
 
-        // Konversi nilai angka/huruf menjadi predikat yang rapi
         function evaluatePredicate(valStr) {
             const clean = String(valStr || '').trim();
             if (!clean || clean === '-') return { text: '-', isNumeric: false, num: 0 };
@@ -1494,7 +1827,6 @@
                 return { text: pred, isNumeric: true, num };
             }
 
-            // Jika nilai berupa predikat teks (BAIK, CUKUP, B, A, dll)
             const upper = clean.toUpperCase();
             if (upper === 'A' || upper === 'SB' || upper.includes('SANGAT BAIK')) {
                 return { text: 'Sangat Baik', isNumeric: false, num: 0 };
@@ -1508,7 +1840,6 @@
             return { text: 'Tercapai', isNumeric: false, num: 0 };
         }
 
-        // Render Tabel Nilai dan Hitung Rata-Rata
         function renderGradeTable(sections) {
             const tbody = document.getElementById('raport-table-body');
             const tfoot = document.getElementById('raport-table-foot');
@@ -1517,7 +1848,6 @@
             let numericScores = [];
 
             sections.forEach(sec => {
-                // Header Bagian
                 const headerTr = document.createElement('tr');
                 headerTr.className = 'bg-emerald-50/80 font-bold text-emerald-950';
                 headerTr.innerHTML = `
@@ -1545,7 +1875,6 @@
                 });
             });
 
-            // Hitung rata-rata jika terdapat nilai angka
             if (numericScores.length > 0) {
                 const sum = numericScores.reduce((a, b) => a + b, 0);
                 const avg = (sum / numericScores.length).toFixed(1);
@@ -1586,7 +1915,6 @@
 
             if (!ttdRows || ttdRows.length === 0) return;
 
-            // Cari data TTD Kepala TPQ
             const kepalaRow = ttdRows.find(r => {
                 const rowText = norm(r.raw.join(' '));
                 return rowText.includes('KEPALA');
@@ -1602,7 +1930,6 @@
                 }
             }
 
-            // Cari data TTD Ustadzah Penilai (NUR AZIZAH, NUR KAMILIAH, NANI HANIK, CHUSNUL CHOTIMAH, dll)
             if (cleanGuru) {
                 const guruRow = ttdRows.find(r => {
                     const rowText = norm(r.raw.join(' '));
@@ -1619,7 +1946,6 @@
             }
         }
 
-        // Konversi link Google Drive (drive.google.com/file/d/ID/view) menjadi direct image URL jika perlu
         function convertDriveImageUrl(url) {
             if (!url) return '';
             const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
@@ -1632,32 +1958,120 @@
         // ===================================================================
         // 9. RENDER BIODATA BUKU INDUK
         // ===================================================================
+        function getParentSubColumnValue(rowObj, parentGroupKeywords, subFieldKeywords, fallbackIndex = -1) {
+            if (!rowObj) return '';
+
+            const groupNorms = parentGroupKeywords.map(k => norm(k));
+            const subNorms = subFieldKeywords.map(k => norm(k));
+
+            // 1. Cari menggunakan posisi kolom kelompok pada baseHeaders & posisi sub-kolom pada subHeaders
+            // Struktur Buku Induk:
+            // Kelompok AYAH/WALI SANTRI berada mulai kolom 'AYAH/WALI SANTRI' hingga sebelum kolom 'IBU'
+            // Kelompok IBU berada mulai kolom 'IBU' hingga sebelum kolom berikutnya ('TANGGAL MASUK', dll)
+            if (Array.isArray(rowObj.baseHeaders)) {
+                let ayahStart = -1;
+                let ibuStart = -1;
+                let ibuEnd = rowObj.raw.length;
+
+                for (let i = 0; i < rowObj.baseHeaders.length; i++) {
+                    const h = norm(rowObj.baseHeaders[i] || '');
+                    if (!h || /^COL_\d+$/.test(h)) continue;
+
+                    if (ayahStart === -1 && (h.includes('AYAH') || h.includes('WALI'))) {
+                        ayahStart = i;
+                    } else if (ayahStart !== -1 && ibuStart === -1 && (h === 'IBU' || h.startsWith('IBU '))) {
+                        ibuStart = i;
+                    } else if (ibuStart !== -1 && i > ibuStart) {
+                        ibuEnd = i;
+                        break;
+                    }
+                }
+
+                const isAyahQuery = groupNorms.some(g => g.includes('AYAH') || g.includes('WALI'));
+                const isIbuQuery = !isAyahQuery && groupNorms.some(g => g.includes('IBU'));
+
+                const rangeStart = isAyahQuery ? ayahStart : (isIbuQuery ? ibuStart : -1);
+                const rangeEnd = isAyahQuery ? (ibuStart !== -1 ? ibuStart : rowObj.raw.length) : (isIbuQuery ? ibuEnd : -1);
+
+                if (rangeStart !== -1 && rangeEnd > rangeStart) {
+                    // Cari berdasarkan label subHeaders di dalam rentang kolom kelompok orang tua tersebut
+                    if (Array.isArray(rowObj.subHeaders) && rowObj.subHeaders.length > 0) {
+                        for (let i = rangeStart; i < rangeEnd; i++) {
+                            const subH = norm(rowObj.subHeaders[i] || '');
+                            const baseH = norm(rowObj.baseHeaders[i] || '');
+                            const matchesSub = subNorms.some(s => subH === s || subH.includes(s) || baseH.includes(s));
+                            if (matchesSub) {
+                                return String(rowObj.raw[i] || '').trim();
+                            }
+                        }
+                    }
+
+                    // Jika subHeaders kosong atau tidak terdeteksi karena sel merge, gunakan urutan standar sub-kolom:
+                    // +0: NAMA, +1: AGAMA, +2: PEKERJAAN, +3: PENDIDIKAN
+                    const isNamaField = subNorms.some(s => s === 'NAMA');
+                    const isPekerjaanField = subNorms.some(s => s.includes('PEKERJAAN'));
+                    if (isNamaField && rangeStart < rowObj.raw.length) {
+                        return String(rowObj.raw[rangeStart] || '').trim();
+                    }
+                    if (isPekerjaanField && (rangeStart + 2) < rangeEnd && (rangeStart + 2) < rowObj.raw.length) {
+                        return String(rowObj.raw[rangeStart + 2] || '').trim();
+                    }
+                }
+            }
+
+            // 2. Cari dari combined headers (misal: "AYAH/WALI SANTRI - PEKERJAAN" atau "IBU - NAMA")
+            if (Array.isArray(rowObj.headers)) {
+                for (let i = 0; i < rowObj.headers.length; i++) {
+                    const hNorm = norm(rowObj.headers[i]);
+                    const hasGroup = groupNorms.some(g => hNorm.includes(g));
+                    const hasSub = subNorms.some(s => {
+                        if (s === 'NAMA') {
+                            return /\bNAMA\b/.test(hNorm) || hNorm.endsWith(' - NAMA') || hNorm === 'NAMA';
+                        }
+                        return hNorm.includes(s);
+                    });
+                    if (hasGroup && hasSub) {
+                        return String(rowObj.raw[i] || '').trim();
+                    }
+                }
+            }
+
+            // 3. Fallback ke indeks kolom eksplisit
+            if (fallbackIndex >= 0 && rowObj.raw && rowObj.raw[fallbackIndex] !== undefined) {
+                return String(rowObj.raw[fallbackIndex] || '').trim();
+            }
+            return '';
+        }
+
         function renderBiodata(session, indukRow) {
-            // Tab 'Buku Induk': 0:NO. INDUK, 1:STATUS, 2:FOTO SANTRI, 3:NAMA SANTRI, 4:NAMA PANGGILAN,
-            // 5:GENDER, 6:TINGKAT, 7:TAHUN, 8:TEMPAT LAHIR, 9:TGL LAHIR, 10:ALAMAT, 11:DESA/KELURAHAN,
-            // 12:KECAMATAN, 13:KABUPATEN/KOTA, 14:NAMA AYAH/WALI, 15:PEKERJAAN AYAH, 16:NAMA IBU, 17:PEKERJAAN IBU, 18:TANGGAL MASUK
-            const nis = getColValue(indukRow, ['NO. INDUK', 'NO INDUK'], 0) || session.nis || '-';
+            const nis = getColValue(indukRow, ['NO. INDUK', 'NO INDUK', 'NIS'], 0) || session.nis || '-';
             const status = getColValue(indukRow, ['STATUS'], 1) || session.status || 'AKTIF';
             const fotoUrl = getColValue(indukRow, ['FOTO SANTRI', 'FOTO'], 2);
-            const nama = getColValue(indukRow, ['NAMA SANTRI'], 3) || session.username;
+            const nama = getColValue(indukRow, ['NAMA SANTRI', 'NAMA LENGKAP'], 3) || session.username;
             const panggilan = getColValue(indukRow, ['NAMA PANGGILAN', 'PANGGILAN'], 4) || '-';
             const gender = getColValue(indukRow, ['GENDER', 'JENIS KELAMIN'], 5) || '-';
             const tingkat = getColValue(indukRow, ['TINGKAT'], 6) || session.tingkat || '-';
             const tempatLahir = getColValue(indukRow, ['TEMPAT LAHIR'], 8);
             const tglLahir = getColValue(indukRow, ['TGL LAHIR', 'TANGGAL LAHIR'], 9);
 
-            const alamatParts = [
-                getColValue(indukRow, ['ALAMAT'], 10),
-                getColValue(indukRow, ['DESA', 'KELURAHAN'], 11),
-                getColValue(indukRow, ['KECAMATAN'], 12),
-                getColValue(indukRow, ['KABUPATEN', 'KOTA'], 13)
+            // Alamat Lengkap mengacu langsung ke kolom Alamat
+            const alamatUtama = getColValue(indukRow, ['ALAMAT LENGKAP', 'ALAMAT'], 10);
+            const wilayahTambahan = [
+                getColValue(indukRow, ['DESA', 'KELURAHAN'], -1),
+                getColValue(indukRow, ['KECAMATAN'], -1),
+                getColValue(indukRow, ['KABUPATEN', 'KOTA'], -1)
             ].filter(Boolean);
+            const alamatLengkap = alamatUtama || wilayahTambahan.join(', ') || '-';
 
-            const ayah = getColValue(indukRow, ['NAMA AYAH', 'AYAH'], 14) || '-';
-            const kerjaAyah = getColValue(indukRow, ['PEKERJAAN AYAH'], 15) || '-';
-            const ibu = getColValue(indukRow, ['NAMA IBU', 'IBU'], 16) || '-';
-            const kerjaIbu = getColValue(indukRow, ['PEKERJAAN IBU'], 17) || '-';
-            const tglMasuk = getColValue(indukRow, ['TANGGAL MASUK', 'TGL MASUK'], 18) || '-';
+            // Ayah/Wali Santri -> sub-kolom Nama & Pekerjaan
+            const ayah = getParentSubColumnValue(indukRow, ['AYAH/WALI SANTRI', 'AYAH / WALI', 'AYAH'], ['NAMA'], 14) || '-';
+            const kerjaAyah = getParentSubColumnValue(indukRow, ['AYAH/WALI SANTRI', 'AYAH / WALI', 'AYAH'], ['PEKERJAAN'], 16) || '-';
+
+            // Ibu -> sub-kolom Nama & Pekerjaan
+            const ibu = getParentSubColumnValue(indukRow, ['IBU'], ['NAMA'], 18) || '-';
+            const kerjaIbu = getParentSubColumnValue(indukRow, ['IBU'], ['PEKERJAAN'], 20) || '-';
+
+            const tglMasuk = getColValue(indukRow, ['TANGGAL MASUK', 'TGL MASUK'], -1) || '-';
 
             document.getElementById('bio-status-badge').textContent = status.toUpperCase();
             document.getElementById('bio-nama-card').textContent = nama;
@@ -1678,7 +2092,7 @@
             document.getElementById('bio-panggilan').textContent = panggilan;
             document.getElementById('bio-gender').textContent = gender;
             document.getElementById('bio-ttl').textContent = [tempatLahir, tglLahir].filter(Boolean).join(', ') || '-';
-            document.getElementById('bio-alamat').textContent = alamatParts.join(', ') || '-';
+            document.getElementById('bio-alamat').textContent = alamatLengkap;
             document.getElementById('bio-ayah').textContent = ayah;
             document.getElementById('bio-kerja-ayah').textContent = kerjaAyah;
             document.getElementById('bio-ibu').textContent = ibu;
@@ -1689,8 +2103,6 @@
         // 10. RENDER REKAP ABSENSI
         // ===================================================================
         function renderAbsensi(session, absensiRows) {
-            // Tab 'Absensi': 0:Timestamp, 1:NAMA GURU, 2:NAMA SANTRI, 3:TINGKAT, 4:TAHUN,
-            // 5:TANGGAL ABSEN, 6:SAKIT, 7:IJIN, 8:KETERANGAN, 9:LAIN-LAIN, 10:BULAN (angka), 11:BULAN (teks)
             document.getElementById('absen-tahun-badge').textContent = `Tahun: ${session.tahun || 'Semua'}`;
 
             let totalSakit = 0;
@@ -1718,7 +2130,6 @@
                     const lainVal = getColValue(r, ['LAIN-LAIN', 'LAIN'], 9);
                     const bulanTeks = getColValue(r, ['BULAN'], 11) || getColValue(r, ['BULAN'], 10) || '-';
 
-                    // Hitung angka (bisa berupa angka '1' atau tanda centang/teks)
                     const sCount = parseAbsenCount(sakitVal);
                     const iCount = parseAbsenCount(ijinVal);
                     const lCount = parseAbsenCount(lainVal);
@@ -1758,7 +2169,6 @@
             if (!str || str === '0' || str === '-') return 0;
             const num = parseFloat(str);
             if (!isNaN(num)) return num;
-            // Jika diisi teks seperti "Ya" atau "1 hari" atau "✓"
             return 1;
         }
 
@@ -1772,8 +2182,7 @@
 
             document.getElementById('rep-nama').textContent = demo.login.username;
             document.getElementById('rep-nis').textContent = demo.login.nis;
-            document.getElementById('rep-tingkat').textContent = demo.login.tingkat;
-            document.getElementById('rep-tahun').textContent = demo.login.tahun;
+            populateRaportDropdowns(DEFAULT_TINGKAT_OPTIONS, demo.biodata.tingkat || demo.login.tingkat, DEFAULT_TAHUN_OPTIONS, demo.biodata.tahun || demo.login.tahun);
 
             const tahfidzCard = document.getElementById('tahfidz-progress-card');
             if (demo.nilai.isTahfidz) {
@@ -1795,7 +2204,6 @@
             document.getElementById('ttd-nama-guru').textContent = demo.nilai.guru;
             document.getElementById('ttd-nama-kepala').textContent = 'Kepala TPQ Al Ikhlas';
 
-            // Biodata Demo
             const b = demo.biodata;
             document.getElementById('bio-status-badge').textContent = b.status;
             document.getElementById('bio-nama-card').textContent = b.nama;
@@ -1815,7 +2223,6 @@
             document.getElementById('bio-ibu').textContent = b.ibu;
             document.getElementById('bio-kerja-ibu').textContent = b.kerjaIbu;
 
-            // Absensi Demo
             let tSakit = 0, tIjin = 0, tLain = 0;
             const tbody = document.getElementById('absensi-table-body');
             tbody.innerHTML = '';
@@ -1847,23 +2254,29 @@
             document.getElementById('card-absen-sakit').textContent = tSakit;
             document.getElementById('card-absen-ijin').textContent = tIjin;
             document.getElementById('card-absen-lain').textContent = tLain;
+
+            activeStudentBundle = {
+                isDemo: true,
+                demo,
+                absenSummary: { sakit: tSakit, ijin: tIjin, lain: tLain }
+            };
         }
 
         // ===================================================================
         // 12. NAVIGASI TAB & INISIALISASI HALAMAN
         // ===================================================================
         function switchTab(tabName) {
-            const tabs = ['raport', 'biodata', 'absensi'];
+            const tabs = ['biodata', 'raport', 'absensi'];
             tabs.forEach(t => {
                 const sec = document.getElementById(`tab-${t}`);
                 const btn = document.getElementById(`tab-btn-${t}`);
                 if (t === tabName) {
                     sec.classList.remove('hidden');
-                    btn.classList.add('border-emerald-700', 'text-emerald-800', 'font-semibold');
+                    btn.classList.add('active', 'border-emerald-700', 'text-emerald-800', 'font-semibold');
                     btn.classList.remove('border-transparent', 'text-slate-600', 'font-medium');
                 } else {
                     sec.classList.add('hidden');
-                    btn.classList.remove('border-emerald-700', 'text-emerald-800', 'font-semibold');
+                    btn.classList.remove('active', 'border-emerald-700', 'text-emerald-800', 'font-semibold');
                     btn.classList.add('border-transparent', 'text-slate-600', 'font-medium');
                 }
             });
@@ -1872,10 +2285,8 @@
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('footer-year').textContent = new Date().getFullYear();
 
-            // Muat daftar nama santri dari tab Login untuk dropdown username
             populateStudentDropdown(false);
 
-            // Cek sesi login tersimpan di sessionStorage
             const savedSession = sessionStorage.getItem('tpq_al_ikhlas_session');
             if (savedSession) {
                 try {
