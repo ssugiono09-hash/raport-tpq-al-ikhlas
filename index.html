@@ -391,133 +391,47 @@
                             </div>
                         </div>
                         <div class="border border-slate-300 rounded-xl overflow-hidden">
-                            <div class="bg-amber-50/70 px-3.5 py-1.5 border-b border-slate-300 font-bold text-xs uppercase tracking-wider text-amber-900 flex justify-between items-center">
-                                <span>Nasihat / Tanggapan Orang Tua</span>
-                                <span id="rep-nama-ortu-label" class="font-normal normal-case text-slate-500"></span>
-                            </div>
-                            <div class="p-3.5 text-xs sm:text-sm text-slate-700 min-h-[52px]" id="rep-nasihat-ortu">
-                                -
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Blok Tanda Tangan Resmi (Orang Tua, Guru Penilai, Kepala TPQ) -->
-                <div class="signature-section pt-4 mt-4 border-t border-slate-200">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center text-xs sm:text-sm">
-                        <!-- Kolom 1: Orang Tua / Wali -->
-                        <div class="flex flex-col justify-between min-h-[125px]">
-                            <div>
-                                <p class="text-slate-500">Mengetahui,</p>
-                                <p class="font-semibold text-slate-800">Orang Tua / Wali Santri</p>
-                            </div>
-                            <div class="pt-12">
-                                <p id="ttd-nama-ortu" class="font-bold text-slate-900 underline decoration-slate-400 underline-offset-4">
-                                    ( .................................... )
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Kolom 2: Kepala TPQ Al Ikhlas -->
-                        <div class="flex flex-col justify-between min-h-[125px]">
-                            <div>
-                                <p class="text-slate-500">Mengetahui,</p>
-                                <p class="font-semibold text-slate-800">Kepala TPQ Al Ikhlas</p>
-                            </div>
-                            <div class="flex flex-col items-center">
-                                <img id="ttd-img-kepala" src="" alt="TTD Kepala TPQ" class="hidden h-12 object-contain my-1">
-                                <p id="ttd-nama-kepala" class="font-bold text-slate-900 underline decoration-slate-400 underline-offset-4 mt-auto pt-10">
-                                    Hari Taryadi
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Kolom 3: Guru Penilai / Ustadzah -->
-                        <div class="flex flex-col justify-between min-h-[125px]">
-                            <div>
-                                <p class="text-slate-500">Guru Penilai / Ustadzah,</p>
-                                <p id="ttd-jabatan-guru" class="font-semibold text-slate-800">Wali Kelas / Pengampu</p>
-                            </div>
-                            <div class="flex flex-col items-center">
-                                <img id="ttd-img-guru" src="" alt="TTD Guru Penilai" class="hidden h-12 object-contain my-1">
-                                <p id="ttd-nama-guru" class="font-bold text-slate-900 underline decoration-slate-400 underline-offset-4 mt-auto pt-10">
-                                    ....................................
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- =============================================================
-                 TAB B: BIODATA BUKU INDUK SANTRI
-            ============================================================== -->
-            <section id="tab-biodata" class="bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-8 fade-in">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
-                            <i class="fa-solid fa-id-card text-emerald-700"></i>
-                            <span>Biodata Induk Santri</span>
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Sumber data resmi dari Buku Induk TPQ Al Ikhlas</p>
-                    </div>
-                    <span id="bio-status-badge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        AKTIF
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <!-- Kartu Foto & Ringkasan -->
-                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col items-center text-center">
-                        <div class="w-28 h-32 rounded-xl overflow-hidden bg-emerald-100 border-2 border-emerald-200 shadow-sm mb-4 flex items-center justify-center">
-                            <img id="bio-foto" src="https://placehold.co/220x260/065f46/ffffff?text=SANTRI"
-                                onerror="this.src='https://placehold.co/220x260/065f46/ffffff?text=SANTRI'"
-                                alt="Foto Santri" class="w-full h-full object-cover">
-                        </div>
-                        <h3 id="bio-nama-card" class="font-bold text-slate-900 text-base">-</h3>
-                        <p id="bio-panggilan-card" class="text-xs text-slate-500 mt-0.5">Panggilan: -</p>
-                        <div class="w-full mt-4 pt-4 border-t border-slate-200 space-y-2 text-xs text-left">
-                            <div class="flex justify-between">
-                                <span class="text-slate-500">No. Induk:</span>
-                                <span id="bio-nis-card" class="font-bold text-slate-800">-</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-500">Tingkat:</span>
-                                <span id="bio-tingkat-card" class="font-bold text-emerald-700">-</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-slate-500">Tanggal Masuk:</span>
-                                <span id="bio-tgl-masuk-card" class="font-semibold text-slate-800">-</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Rincian Data Pribadi & Orang Tua -->
-                    <div class="md:col-span-2 space-y-6">
-                        <div>
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3 flex items-center gap-1.5">
-                                <i class="fa-solid fa-user"></i> Data Pribadi Santri
-                            </h4>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                                    <span class="text-slate-400 text-xs block">Nama Lengkap</span>
-                                    <span id="bio-nama" class="font-semibold text-slate-900">-</span>
+                            <div class="bg-amber-50/70 px-3.5 py-1.5 border-b border-slate-300 font-bold text-xs uppercase tracking-wider text-amber-900 flex justify-between items-center gap-2">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span>Nasihat / Tanggapan Orang Tua</span>
+                                    <span id="rep-nama-ortu-label" class="font-normal normal-case text-slate-500"></span>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                                    <span class="text-slate-400 text-xs block">Nama Panggilan</span>
-                                    <span id="bio-panggilan" class="font-semibold text-slate-900">-</span>
+                                <button type="button" id="btn-edit-nasihat-ortu" onclick="toggleEditNasihatOrtu(true)"
+                                    class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold normal-case shadow-sm transition">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                    <span>Edit</span>
+                                </button>
+                            </div>
+                            <div class="p-3.5 text-xs sm:text-sm text-slate-700 min-h-[52px]" id="rep-nasihat-ortu-view">
+                                <p id="rep-nasihat-ortu">-</p>
+                            </div>
+                            <div id="rep-nasihat-ortu-editor" class="hidden no-print p-3.5 bg-amber-50/30 space-y-2.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <div>
+                                        <label for="input-nama-ortu" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Orang Tua / Wali</label>
+                                        <input type="text" id="input-nama-ortu" placeholder="Masukkan nama orang tua/wali..."
+                                            class="w-full px-3 py-1.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    </div>
+                                    <div class="flex items-end">
+                                        <p class="text-[11px] text-slate-500 leading-snug">Pesan akan disimpan ke tab <strong>Nasihat Ortu</strong> sesuai santri, tingkat, dan tahun aktif.</p>
+                                    </div>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                                    <span class="text-slate-400 text-xs block">Jenis Kelamin</span>
-                                    <span id="bio-gender" class="font-semibold text-slate-900">-</span>
+                                <div>
+                                    <label for="input-nasihat-ortu" class="block text-[11px] font-semibold text-slate-600 mb-1">Pesan / Nasihat Orang Tua</label>
+                                    <textarea id="input-nasihat-ortu" rows="3" placeholder="Tuliskan nasihat, doa, atau tanggapan orang tua untuk ananda..."
+                                        class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
                                 </div>
-                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                                    <span class="text-slate-400 text-xs block">Tempat, Tanggal Lahir</span>
-                                    <span id="bio-ttl" class="font-semibold text-slate-900">-</span>
-                                </div>
-                                <div class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-                                    <span class="text-slate-400 text-xs block">Alamat Lengkap</span>
-                                    <span id="bio-alamat" class="font-semibold text-slate-900">-</span>
+                                <div id="nasihat-ortu-status" class="hidden text-xs px-3 py-2 rounded-lg border"></div>
+                                <div class="flex items-center justify-end gap-2">
+                                    <button type="button" id="btn-cancel-nasihat-ortu" onclick="toggleEditNasihatOrtu(false)"
+                                        class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                                        Batal
+                                    </button>
+                                    <button type="button" id="btn-save-nasihat-ortu" onclick="saveNasihatOrtu()"
+                                        class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm inline-flex items-center gap-1.5 transition">
+                                        <i class="fa-solid fa-check"></i>
+                                        <span>Simpan / OK</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -638,6 +552,8 @@
         // ===================================================================
         const SPREADSHEET_AKADEMIK_ID = '116-CmgLrVdEjJ-_O506kqjd5VLt0R-oBmpmj6wAtdhg';
         const SPREADSHEET_INDUK_ID    = '175sLSIiQjxO4onFwgv2rjUTLiznw70AbKZP0brEcEx4';
+        // Tempelkan URL Web App Google Apps Script di bawah ini agar tombol Simpan/OK menulis langsung ke tab "Nasihat Ortu"
+        const APPS_SCRIPT_WEBAPP_URL  = 'https://script.google.com/macros/s/AKfycbxbSD3XVyNhWChOyWhA8mGFpJmMmGTWxBLx82xX0z85OcqYVuE8PXkFL96l1men_spdqw/exec';
 
         // State global aplikasi
         let currentSession = null;
@@ -1900,14 +1816,26 @@
 
             document.getElementById('rep-nasihat-guru').textContent = nasihatGuru || '-';
 
-            const namaOrtu = getColValue(ortuRow, ['NAMA ORANG TUA'], 1) ||
+            const localSavedOrtu = getLocalNasihatOrtu(namaSantri, tingkat, tahun);
+            const namaOrtuFromSheet = getColValue(ortuRow, ['NAMA ORANG TUA'], 1) ||
                              getParentSubColumnValue(indukRow, ['AYAH/WALI SANTRI', 'AYAH'], ['NAMA'], 17) ||
                              getParentSubColumnValue(indukRow, ['IBU'], ['NAMA'], 21) || '';
-            const nasihatOrtu = getColValue(ortuRow, ['NASIHAT ORANG TUA', 'NASIHAT ORTU'], 5) || 'Belum ada catatan dari orang tua.';
+            const nasihatOrtuFromSheet = getColValue(ortuRow, ['NASIHAT ORANG TUA', 'NASIHAT ORTU'], 5) || '';
+
+            const namaOrtu = (localSavedOrtu && localSavedOrtu.namaOrtu) || namaOrtuFromSheet;
+            const nasihatOrtu = (localSavedOrtu && localSavedOrtu.nasihatOrtu) || nasihatOrtuFromSheet || 'Belum ada catatan dari orang tua.';
 
             document.getElementById('rep-nama-ortu-label').textContent = namaOrtu ? `(${namaOrtu})` : '';
             document.getElementById('rep-nasihat-ortu').textContent = nasihatOrtu;
             document.getElementById('ttd-nama-ortu').textContent = namaOrtu ? `( ${namaOrtu} )` : '( .................................... )';
+
+            const inputNamaOrtu = document.getElementById('input-nama-ortu');
+            const inputNasihatOrtu = document.getElementById('input-nasihat-ortu');
+            if (inputNamaOrtu) inputNamaOrtu.value = namaOrtu;
+            if (inputNasihatOrtu) {
+                inputNasihatOrtu.value = nasihatOrtu === 'Belum ada catatan dari orang tua.' ? '' : nasihatOrtu;
+            }
+            toggleEditNasihatOrtu(false);
 
             // Kepala TPQ ditetapkan sebagai Hari Taryadi
             document.getElementById('ttd-nama-kepala').textContent = 'Hari Taryadi';
@@ -1934,6 +1862,130 @@
                         guruImgEl.classList.remove('hidden');
                         guruNameEl.classList.remove('pt-10');
                     }
+                }
+            }
+        }
+
+        function getNasihatOrtuStorageKey(namaSantri, tingkat, tahun) {
+            return `tpq_nasihat_ortu_${norm(namaSantri)}_${norm(tingkat)}_${norm(tahun)}`;
+        }
+
+        function getLocalNasihatOrtu(namaSantri, tingkat, tahun) {
+            try {
+                const raw = localStorage.getItem(getNasihatOrtuStorageKey(namaSantri, tingkat, tahun));
+                return raw ? JSON.parse(raw) : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function setNasihatOrtuStatus(message, type = 'info') {
+            const statusEl = document.getElementById('nasihat-ortu-status');
+            if (!statusEl) return;
+            statusEl.classList.remove(
+                'hidden',
+                'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
+                'bg-amber-50', 'border-amber-200', 'text-amber-800',
+                'bg-rose-50', 'border-rose-200', 'text-rose-800'
+            );
+            if (type === 'success') {
+                statusEl.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+            } else if (type === 'warning') {
+                statusEl.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+            } else {
+                statusEl.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+            }
+            statusEl.textContent = message;
+        }
+
+        function toggleEditNasihatOrtu(isEditing) {
+            const viewEl = document.getElementById('rep-nasihat-ortu-view');
+            const editorEl = document.getElementById('rep-nasihat-ortu-editor');
+            const editBtn = document.getElementById('btn-edit-nasihat-ortu');
+            const statusEl = document.getElementById('nasihat-ortu-status');
+
+            if (!viewEl || !editorEl) return;
+            if (isEditing) {
+                viewEl.classList.add('hidden');
+                editorEl.classList.remove('hidden');
+                if (editBtn) editBtn.classList.add('hidden');
+                if (statusEl) statusEl.classList.add('hidden');
+                const textarea = document.getElementById('input-nasihat-ortu');
+                if (textarea) textarea.focus();
+            } else {
+                editorEl.classList.add('hidden');
+                viewEl.classList.remove('hidden');
+                if (editBtn) editBtn.classList.remove('hidden');
+            }
+        }
+
+        async function saveNasihatOrtu() {
+            const inputNamaEl = document.getElementById('input-nama-ortu');
+            const inputNasihatEl = document.getElementById('input-nasihat-ortu');
+            const saveBtn = document.getElementById('btn-save-nasihat-ortu');
+
+            const namaOrtuVal = (inputNamaEl ? inputNamaEl.value : '').trim();
+            const nasihatVal = (inputNasihatEl ? inputNasihatEl.value : '').trim();
+
+            if (!nasihatVal) {
+                setNasihatOrtuStatus('Silakan tuliskan pesan atau nasihat orang tua terlebih dahulu.', 'error');
+                return;
+            }
+
+            const namaSantri = document.getElementById('rep-nama').textContent.trim();
+            const tingkatSelect = document.getElementById('rep-tingkat-select');
+            const tahunSelect = document.getElementById('rep-tahun-select');
+            const tingkat = tingkatSelect ? tingkatSelect.value : '';
+            const tahun = tahunSelect ? tahunSelect.value : '';
+
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan...</span>';
+            }
+
+            const payload = {
+                action: 'saveNasihatOrtu',
+                spreadsheetId: SPREADSHEET_AKADEMIK_ID,
+                sheetName: 'Nasihat Ortu',
+                namaOrangTua: namaOrtuVal,
+                namaSantri: namaSantri,
+                tingkat: tingkat,
+                tahun: tahun,
+                nasihatOrangTua: nasihatVal,
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                // Simpan cadangan lokal agar langsung tampil & aman saat refresh
+                localStorage.setItem(
+                    getNasihatOrtuStorageKey(namaSantri, tingkat, tahun),
+                    JSON.stringify({ namaOrtu: namaOrtuVal, nasihatOrtu: nasihatVal })
+                );
+
+                document.getElementById('rep-nama-ortu-label').textContent = namaOrtuVal ? `(${namaOrtuVal})` : '';
+                document.getElementById('rep-nasihat-ortu').textContent = nasihatVal;
+                document.getElementById('ttd-nama-ortu').textContent = namaOrtuVal ? `( ${namaOrtuVal} )` : '( .................................... )';
+
+                if (APPS_SCRIPT_WEBAPP_URL) {
+                    await fetch(APPS_SCRIPT_WEBAPP_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    setNasihatOrtuStatus('Pesan orang tua berhasil dikirim ke Google Sheets (tab Nasihat Ortu).', 'success');
+                    setTimeout(() => toggleEditNasihatOrtu(false), 900);
+                } else {
+                    setNasihatOrtuStatus('Tersimpan di tampilan raport. Untuk sinkron otomatis ke tab "Nasihat Ortu" Google Sheets, isi konstanta APPS_SCRIPT_WEBAPP_URL dengan URL Web App Apps Script Anda.', 'warning');
+                    setTimeout(() => toggleEditNasihatOrtu(false), 2200);
+                }
+            } catch (err) {
+                console.error(err);
+                setNasihatOrtuStatus('Gagal mengirim ke Google Sheets, namun catatan sudah tersimpan di perangkat ini.', 'warning');
+            } finally {
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Simpan / OK</span>';
                 }
             }
         }
