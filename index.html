@@ -123,12 +123,24 @@
                             Nama Santri (Username)
                         </label>
                         <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
                                 <i class="fa-solid fa-user-graduate"></i>
                             </span>
-                            <input type="text" id="username" name="username" required autocomplete="username"
-                                placeholder="Masukkan nama lengkap santri..."
-                                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition">
+                            <select id="username" name="username" required
+                                class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition">
+                                <option value="">Memuat daftar nama santri...</option>
+                            </select>
+                            <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 pointer-events-none">
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between mt-1.5 px-0.5">
+                            <p id="student-list-helper" class="text-[11px] text-slate-500">Pilih nama santri sesuai daftar tab Login.</p>
+                            <button type="button" id="reload-students-btn" onclick="populateStudentDropdown(true)"
+                                class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1">
+                                <i id="reload-students-icon" class="fa-solid fa-rotate-right"></i>
+                                <span>Muat ulang</span>
+                            </button>
                         </div>
                     </div>
 
@@ -168,23 +180,6 @@
                         <span>Masuk & Lihat Raport</span>
                     </button>
                 </form>
-
-                <!-- Divider & Mode Demo -->
-                <div class="mt-6 pt-5 border-t border-slate-100">
-                    <p class="text-xs text-center text-slate-500 mb-3">
-                        Ingin menguji tampilan raport tanpa login atau jika Google Sheet belum diatur publik?
-                    </p>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="loginDemo('PAUD')"
-                            class="py-2 px-3 text-xs font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-sparkles text-amber-500"></i> Demo PAUD/JLD 1
-                        </button>
-                        <button type="button" onclick="loginDemo('TAHFIDZ')"
-                            class="py-2 px-3 text-xs font-medium text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-star text-amber-500"></i> Demo Tahfidz
-                        </button>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -641,6 +636,7 @@
         // State global aplikasi
         let currentSession = null;
         let isDemoMode = false;
+        let cachedLoginRows = [];
 
         // ===================================================================
         // 2. DATA DEMO (FALLBACK JIKA SHEET PRIVAT / UNTUK UJI COBA)
@@ -910,6 +906,85 @@
         // ===================================================================
         // 4. LOGIKA AUTENTIKASI & LOGIN
         // ===================================================================
+        // Memuat daftar nama santri secara dinamis dari tab 'Login' Google Sheets
+        async function populateStudentDropdown(forceRefresh = false) {
+            const selectEl = document.getElementById('username');
+            const helperEl = document.getElementById('student-list-helper');
+            const iconEl = document.getElementById('reload-students-icon');
+
+            if (!selectEl) return;
+
+            const previousValue = selectEl.value;
+            if (iconEl) iconEl.classList.add('fa-spin');
+
+            if (cachedLoginRows.length === 0 || forceRefresh) {
+                selectEl.disabled = true;
+                selectEl.innerHTML = `<option value="">Memuat daftar nama santri...</option>`;
+                if (helperEl) helperEl.textContent = 'Mengambil daftar santri dari tab Login...';
+            }
+
+            try {
+                const rows = (!forceRefresh && cachedLoginRows.length > 0)
+                    ? cachedLoginRows
+                    : await fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Login');
+
+                cachedLoginRows = rows;
+
+                // Ambil nama santri unik (abaikan baris kosong atau baris header duplikat)
+                const seenNames = new Set();
+                const studentNames = [];
+
+                rows.forEach(r => {
+                    const rawName = String(r.raw[0] || getColValue(r, ['USERNAME', 'NAMA SANTRI', 'NAMA']) || '').trim();
+                    const cleanKey = norm(rawName);
+                    if (!rawName) return;
+                    if (cleanKey === 'USERNAME' || cleanKey === 'NAMA SANTRI') return;
+                    if (!seenNames.has(cleanKey)) {
+                        seenNames.add(cleanKey);
+                        studentNames.push(rawName);
+                    }
+                });
+
+                studentNames.sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+
+                if (studentNames.length === 0) {
+                    selectEl.innerHTML = `<option value="">-- Belum ada nama santri di tab Login --</option>`;
+                    if (helperEl) helperEl.textContent = 'Pastikan kolom pertama tab Login berisi nama santri.';
+                } else {
+                    selectEl.innerHTML = `<option value="">-- Pilih Nama Santri --</option>` + studentNames.map(name => {
+                        const escaped = escapeHtml(name);
+                        return `<option value="${escaped}">${escaped}</option>`;
+                    }).join('');
+
+                    if (previousValue && studentNames.some(n => norm(n) === norm(previousValue))) {
+                        selectEl.value = previousValue;
+                    }
+
+                    if (helperEl) helperEl.textContent = `${studentNames.length} nama santri tersedia dari tab Login.`;
+                }
+            } catch (err) {
+                console.warn('Gagal memuat dropdown nama santri:', err);
+                selectEl.innerHTML = `<option value="">-- Gagal memuat daftar santri --</option>`;
+                if (helperEl) {
+                    helperEl.textContent = 'Periksa akses publik Google Sheets (Viewer) lalu klik Muat ulang.';
+                }
+            } finally {
+                selectEl.disabled = false;
+                if (iconEl) {
+                    setTimeout(() => iconEl.classList.remove('fa-spin'), 300);
+                }
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
         document.getElementById('toggle-password').addEventListener('click', function () {
             const pwdInput = document.getElementById('password');
             const icon = this.querySelector('i');
@@ -947,8 +1022,11 @@
             document.getElementById('login-alert').classList.add('hidden');
 
             try {
-                // Ambil data dari tab 'Login' (Kolom A=Username, B=Password, C=Redirect URL, D=No INDUK, E=STATUS, F=TINGKAT, G=TAHUN)
-                const loginRows = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Login');
+                // Ambil data dari tab 'Login' (gunakan cache jika sudah dimuat, atau ambil ulang)
+                const loginRows = (cachedLoginRows.length > 0)
+                    ? cachedLoginRows
+                    : await fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Login');
+                cachedLoginRows = loginRows;
 
                 // Cari kecocokan username (case-insensitive) & password (exact/trimmed)
                 const matchedRow = loginRows.find(r => {
@@ -961,7 +1039,7 @@
                     showLoginAlert(
                         'error',
                         'Login Gagal',
-                        'Nama santri atau kata sandi tidak cocok dengan data di tab Login. Periksa kembali ejaan nama lengkap santri.'
+                        'Nama santri atau kata sandi tidak cocok dengan data di tab Login. Periksa kembali kata sandi santri.'
                     );
                     return;
                 }
@@ -1002,7 +1080,7 @@
                 showLoginAlert(
                     'warning',
                     'Tidak Dapat Terhubung ke Google Sheets',
-                    'Pastikan kedua Google Sheets telah diatur ke akses publik (<b>Bagikan &rarr; Siapa saja yang memiliki link dapat melihat / Viewer</b>). Anda juga dapat menekan tombol <b>Demo</b> di bawah untuk melihat pratinjau aplikasi.'
+                    'Pastikan kedua Google Sheets telah diatur ke akses publik (<b>Bagikan &rarr; Siapa saja yang memiliki link dapat melihat / Viewer</b>) lalu coba muat ulang.'
                 );
             } finally {
                 btn.disabled = false;
@@ -1027,6 +1105,7 @@
             document.getElementById('dashboard-view').classList.add('hidden');
             document.getElementById('login-view').classList.remove('hidden');
             document.getElementById('password').value = '';
+            populateStudentDropdown(false);
         }
 
         // ===================================================================
@@ -1792,6 +1871,9 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+            // Muat daftar nama santri dari tab Login untuk dropdown username
+            populateStudentDropdown(false);
 
             // Cek sesi login tersimpan di sessionStorage
             const savedSession = sessionStorage.getItem('tpq_al_ikhlas_session');
