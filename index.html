@@ -435,6 +435,106 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Pengesahan & Tanda Tangan Digital -->
+                <div class="signature-section grid grid-cols-3 gap-3 sm:gap-6 pt-4 mt-4 border-t border-slate-200 text-center text-xs sm:text-sm">
+                    <div class="flex flex-col items-center justify-between min-h-[120px]">
+                        <p class="text-slate-600">Mengetahui,<br><strong class="text-slate-900">Orang Tua / Wali</strong></p>
+                        <div class="my-2 h-12 flex items-center justify-center"></div>
+                        <p class="font-bold text-slate-900 underline decoration-slate-400 underline-offset-4" id="ttd-nama-ortu">( .................................... )</p>
+                    </div>
+
+                    <div class="flex flex-col items-center justify-between min-h-[120px]">
+                        <p class="text-slate-600">Mengetahui,<br><strong class="text-slate-900">Kepala TPQ Al Ikhlas</strong></p>
+                        <div class="my-1 h-14 flex items-center justify-center">
+                            <img id="ttd-img-kepala" src="" alt="TTD Kepala TPQ" class="hidden max-h-14 object-contain">
+                        </div>
+                        <p class="font-bold text-slate-900 underline decoration-slate-400 underline-offset-4 pt-10" id="ttd-nama-kepala">Hari Taryadi</p>
+                    </div>
+
+                    <div class="flex flex-col items-center justify-between min-h-[120px]">
+                        <p class="text-slate-600">Surabaya,<br><strong class="text-slate-900">Ustadzah Pembimbing</strong></p>
+                        <div class="my-1 h-14 flex items-center justify-center">
+                            <img id="ttd-img-guru" src="" alt="TTD Ustadzah" class="hidden max-h-14 object-contain">
+                        </div>
+                        <p class="font-bold text-slate-900 underline decoration-slate-400 underline-offset-4 pt-10" id="ttd-nama-guru">....................................</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 TAB B: BIODATA BUKU INDUK SANTRI
+            ============================================================== -->
+            <section id="tab-biodata" class="bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-8 fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-id-card text-emerald-700"></i>
+                            <span>Biodata Buku Induk Santri</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Data identitas resmi santri terdaftar pada TPQ Al Ikhlas</p>
+                    </div>
+                    <span id="bio-status-badge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        AKTIF
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Kartu Foto & Ringkasan -->
+                    <div class="bg-gradient-to-b from-emerald-50/80 to-slate-50 border border-emerald-100 rounded-2xl p-5 flex flex-col items-center text-center">
+                        <div class="w-32 h-40 rounded-xl overflow-hidden border-2 border-emerald-200 bg-white shadow-sm mb-3">
+                            <img id="bio-foto" src="https://placehold.co/220x260/065f46/ffffff?text=S" alt="Foto Santri" class="w-full h-full object-cover">
+                        </div>
+                        <h3 id="bio-nama-card" class="font-bold text-slate-900 text-base uppercase">-</h3>
+                        <p id="bio-panggilan-card" class="text-xs text-slate-500 mt-0.5">Panggilan: -</p>
+
+                        <div class="w-full mt-4 pt-4 border-t border-emerald-200/70 space-y-2 text-xs text-left">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">No. Induk / NIS</span>
+                                <span id="bio-nis-card" class="font-bold text-slate-800">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Tingkat / Jilid</span>
+                                <span id="bio-tingkat-card" class="font-bold text-emerald-800">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Tanggal Masuk</span>
+                                <span id="bio-tgl-masuk-card" class="font-semibold text-slate-800">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rincian Identitas & Orang Tua -->
+                    <div class="md:col-span-2 space-y-6">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3 flex items-center gap-1.5">
+                                <i class="fa-solid fa-user"></i> Identitas Pribadi Santri
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <span class="text-slate-400 text-xs block">Nama Lengkap</span>
+                                    <span id="bio-nama" class="font-semibold text-slate-900 uppercase">-</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <span class="text-slate-400 text-xs block">Nama Panggilan</span>
+                                    <span id="bio-panggilan" class="font-semibold text-slate-900">-</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <span class="text-slate-400 text-xs block">Jenis Kelamin</span>
+                                    <span id="bio-gender" class="font-semibold text-slate-900">-</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <span class="text-slate-400 text-xs block">Tempat, Tanggal Lahir</span>
+                                    <span id="bio-ttl" class="font-semibold text-slate-900">-</span>
+                                </div>
+                                <div class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <span class="text-slate-400 text-xs block">Alamat Lengkap</span>
+                                    <span id="bio-alamat" class="font-semibold text-slate-900">-</span>
+                                </div>
+                            </div>
+                        </div>
 
                         <div>
                             <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3 flex items-center gap-1.5">
@@ -552,7 +652,6 @@
         // ===================================================================
         const SPREADSHEET_AKADEMIK_ID = '116-CmgLrVdEjJ-_O506kqjd5VLt0R-oBmpmj6wAtdhg';
         const SPREADSHEET_INDUK_ID    = '175sLSIiQjxO4onFwgv2rjUTLiznw70AbKZP0brEcEx4';
-        // Tempelkan URL Web App Google Apps Script di bawah ini agar tombol Simpan/OK menulis langsung ke tab "Nasihat Ortu"
         const APPS_SCRIPT_WEBAPP_URL  = 'https://script.google.com/macros/s/AKfycbxbSD3XVyNhWChOyWhA8mGFpJmMmGTWxBLx82xX0z85OcqYVuE8PXkFL96l1men_spdqw/exec';
 
         // State global aplikasi
@@ -578,6 +677,12 @@
 
         const DEFAULT_TAHUN_OPTIONS = ['2025', '2026', '2027', '2028', '2029', '2030'];
 
+        function setTextIfExists(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+            return el;
+        }
+
         // ===================================================================
         // 2. HELPER NORMALISASI TEKS, SANITASI HTML & GVIZ PARSER
         // ===================================================================
@@ -601,14 +706,12 @@
             if (!cell) return '';
             if (cell.v !== null && cell.v !== undefined) {
                 if (typeof cell.v === 'number') {
-                    // Hindari angka persentase desimal kecil tertukar jika ada format
                     if (cell.f && String(cell.f).includes('%') && cell.v <= 1 && cell.v > 0) {
                         return String(cell.f).trim();
                     }
                     return String(cell.v);
                 }
                 if (typeof cell.v === 'string') {
-                    // Tangani format Date(YYYY,M,D) dari Google Visualization API
                     const dateMatch = cell.v.match(/^Date\((\d+),(\d+),(\d+)/);
                     if (dateMatch) {
                         return cell.f ? String(cell.f).trim() : `${dateMatch[3].padStart(2, '0')}/${String(Number(dateMatch[2]) + 1).padStart(2, '0')}/${dateMatch[1]}`;
@@ -642,7 +745,6 @@
                 return cols.map((_, idx) => extractCellText(cells[idx]));
             });
 
-            // Deteksi baris header jika label kolom gviz kosong (seperti pada sheet Buku Induk / Data Akademis)
             let headerRowIdx = -1;
             let subHeaderRowIdx = -1;
 
@@ -675,7 +777,6 @@
                 }
             }
 
-            // Jika headerRowIdx tidak ketemu namun ada baris yang mengandung materi pokok Al Qur'an / Fashohah / Tajwid
             if (!hasColLabels && headerRowIdx === -1) {
                 for (let i = 0; i < Math.min(matrix.length, 15); i++) {
                     const rowJoined = norm(matrix[i].join(' '));
@@ -720,7 +821,6 @@
                 const raw = matrix[r];
                 if (!raw || raw.every(v => !v)) continue;
 
-                // Lewati baris keterangan KKM / Bobot / Nilai Maksimal / Petunjuk pengisian
                 const rowText = norm(raw.slice(0, 8).join(' '));
                 if (
                     rowText.includes('KKM') ||
@@ -874,7 +974,6 @@
                 return { isNumeric: false, num: NaN };
             }
 
-            // Jika format teks skala seperti "4 - Baik" atau "4 (Baik)"
             const leadingNumMatch = rawStr.match(/^([1-5])(?:\s*[-–—:(]|\s+(?:SANGAT|BAIK|CUKUP|KURANG))/i);
             if (leadingNumMatch && leadingNumMatch[1]) {
                 const parsedLeading = parseFloat(leadingNumMatch[1]);
@@ -891,7 +990,6 @@
                 }
             }
 
-            // Konversi nilai predikat teks pada sheet ke angka skala 1-5
             const n = norm(rawStr);
             if (!n) return { isNumeric: false, num: NaN };
 
@@ -1056,14 +1154,14 @@
 
         async function openDashboard(session) {
             isDemoMode = false;
-            document.getElementById('demo-indicator').classList.add('hidden');
-            document.getElementById('login-view').classList.add('hidden');
-            document.getElementById('dashboard-view').classList.remove('hidden');
-            document.getElementById('dashboard-loader').classList.remove('hidden');
-            document.getElementById('dashboard-content').classList.add('hidden');
+            document.getElementById('demo-indicator')?.classList.add('hidden');
+            document.getElementById('login-view')?.classList.add('hidden');
+            document.getElementById('dashboard-view')?.classList.remove('hidden');
+            document.getElementById('dashboard-loader')?.classList.remove('hidden');
+            document.getElementById('dashboard-content')?.classList.add('hidden');
 
             const studentNameNorm = norm(session.username);
-            document.getElementById('nav-santri-subtitle').textContent = `${session.username} • ${session.tingkat || 'Santri'}`;
+            setTextIfExists('nav-santri-subtitle', `${session.username} • ${session.tingkat || 'Santri'}`);
 
             try {
                 const [indukData, absenData, ortuData, ttdData] = await Promise.all([
@@ -1137,8 +1235,8 @@
                 console.error(err);
                 showLoginAlert('Terjadi kesalahan saat memuat data santri dari Google Sheets.');
             } finally {
-                document.getElementById('dashboard-loader').classList.add('hidden');
-                document.getElementById('dashboard-content').classList.remove('hidden');
+                document.getElementById('dashboard-loader')?.classList.add('hidden');
+                document.getElementById('dashboard-content')?.classList.remove('hidden');
             }
         }
 
@@ -1151,9 +1249,9 @@
             if (!activeStudentBundle) return;
 
             if (activeStudentBundle.isDemo) {
-                document.getElementById('rep-tingkat-print').textContent = selectedTingkat;
-                document.getElementById('rep-tahun-print').textContent = selectedTahun;
-                document.getElementById('absen-tahun-badge').textContent = `Tahun: ${selectedTahun}`;
+                setTextIfExists('rep-tingkat-print', selectedTingkat);
+                setTextIfExists('rep-tahun-print', selectedTahun);
+                setTextIfExists('absen-tahun-badge', `Tahun: ${selectedTahun}`);
                 return;
             }
 
@@ -1204,10 +1302,11 @@
             activeStudentBundle = null;
             isDemoMode = false;
             sessionStorage.removeItem('tpq_al_ikhlas_session');
-            document.getElementById('password').value = '';
+            const pwEl = document.getElementById('password');
+            if (pwEl) pwEl.value = '';
             hideLoginAlert();
-            document.getElementById('dashboard-view').classList.add('hidden');
-            document.getElementById('login-view').classList.remove('hidden');
+            document.getElementById('dashboard-view')?.classList.add('hidden');
+            document.getElementById('login-view')?.classList.remove('hidden');
             populateStudentDropdown(false);
         }
 
@@ -1345,7 +1444,6 @@
             const raw = gradeRow.raw || [];
             const headers = gradeRow.headers || [];
 
-            // Helper mengambil nilai kolom berdasarkan nama header terlebih dahulu agar tidak tertukar dengan kolom persen/maksimal
             const valByHeader = (keys, fallbackIdx) => {
                 const v = getColValue(gradeRow, keys, -1);
                 if (v !== '') return v;
@@ -1437,13 +1535,7 @@
             }
 
             if (tabName === 'ALQ1-3') {
-                // Pemetaan kolom tab ALQ1-3:
-                // B (1): Nama Ustadzah, C (2): Nama Santri, D (3): Tingkat, E (4): Tahun
-                // F..I (5..8): Materi Pokok (4 kolom)
-                // J..Q (9..16): Materi Penunjang (8 kolom)
-                // R..V (17..21): Akhlaq Keseharian (5 kolom)
-                // W (22): Nasihat Ustadzah
-                const getAlqVal = (colIdx, keys, fallbackLabel) => {
+                const getAlqVal = (colIdx, keys) => {
                     if (raw[colIdx] !== undefined && raw[colIdx] !== null && String(raw[colIdx]).trim() !== '') {
                         return String(raw[colIdx]).trim();
                     }
@@ -1455,33 +1547,33 @@
                     {
                         title: "A. MATERI POKOK (AL QUR'AN)",
                         items: [
-                            { key: 'POKOK_FASHOHAH', label: resolveSubjectLabel(headers[5], 'Fashohah'), score: getAlqVal(5, ['FASHOHAH'], 'Fashohah') },
-                            { key: 'POKOK_TAJWID', label: resolveSubjectLabel(headers[6], 'Tajwid'), score: getAlqVal(6, ['TAJWID'], 'Tajwid') },
-                            { key: 'POKOK_GHORIB', label: resolveSubjectLabel(headers[7], 'Ghorib dan Musykilat'), score: getAlqVal(7, ['GHORIB'], 'Ghorib dan Musykilat') },
-                            { key: 'POKOK_SUARA', label: resolveSubjectLabel(headers[8], 'Suara dan Lagu (Naghom)'), score: getAlqVal(8, ['SUARA DAN LAGU', 'NAGHOM', 'SUARA'], 'Suara dan Lagu') }
+                            { key: 'POKOK_FASHOHAH', label: resolveSubjectLabel(headers[5], 'Fashohah'), score: getAlqVal(5, ['FASHOHAH']) },
+                            { key: 'POKOK_TAJWID', label: resolveSubjectLabel(headers[6], 'Tajwid'), score: getAlqVal(6, ['TAJWID']) },
+                            { key: 'POKOK_GHORIB', label: resolveSubjectLabel(headers[7], 'Ghorib dan Musykilat'), score: getAlqVal(7, ['GHORIB']) },
+                            { key: 'POKOK_SUARA', label: resolveSubjectLabel(headers[8], 'Suara dan Lagu (Naghom)'), score: getAlqVal(8, ['SUARA DAN LAGU', 'NAGHOM', 'SUARA']) }
                         ]
                     },
                     {
                         title: 'B. MATERI PENUNJANG',
                         items: [
-                            { key: 'PENUNJANG_TEORI_TAJWID', label: resolveSubjectLabel(headers[9], 'Teori Ilmu Tajwid'), score: getAlqVal(9, ['TEORI ILMU TAJWID', 'TEORI TAJWID'], 'Teori Ilmu Tajwid') },
-                            { key: 'PENUNJANG_AYAT_PILIHAN', label: resolveSubjectLabel(headers[10], 'Hafalan Ayat-ayat Pilihan'), score: getAlqVal(10, ['AYAT PILIHAN', 'AYAT AYAT PILIHAN'], 'Hafalan Ayat-ayat Pilihan') },
-                            { key: 'PENUNJANG_AMALAN_SHOLAT', label: resolveSubjectLabel(headers[11], 'Amalan Ibadah Sholat'), score: getAlqVal(11, ['AMALAN IBADAH SHOLAT', 'AMALAN SHOLAT'], 'Amalan Ibadah Sholat') },
-                            { key: 'PENUNJANG_MENULIS', label: resolveSubjectLabel(headers[12], 'Menulis Huruf Arab'), score: getAlqVal(12, ['MENULIS HURUF ARAB', 'MENULIS'], 'Menulis Huruf Arab') },
-                            { key: 'PENUNJANG_AQIDAH', label: resolveSubjectLabel(headers[13], 'Aqidah Islamiyah'), score: getAlqVal(13, ['AQIDAH ISLAMIYAH', 'AQIDAH'], 'Aqidah Islamiyah') },
-                            { key: 'PENUNJANG_AKHLAQ_KARIMAH', label: resolveSubjectLabel(headers[14], 'Akhlaqul Karimah'), score: getAlqVal(14, ['AKHLAQUL KARIMAH'], 'Akhlaqul Karimah') },
-                            { key: 'PENUNJANG_SURAT', label: resolveSubjectLabel(headers[15], 'Hafalan Surat-surat Pendek'), score: getAlqVal(15, ['HAFALAN SURAT', 'SURAT PENDEK'], 'Hafalan Surat-surat Pendek') },
-                            { key: 'PENUNJANG_DOA', label: resolveSubjectLabel(headers[16], "Hafalan Do'a Harian"), score: getAlqVal(16, ['DO A HARIAN', 'DOA HARIAN'], "Hafalan Do'a Harian") }
+                            { key: 'PENUNJANG_TEORI_TAJWID', label: resolveSubjectLabel(headers[9], 'Teori Ilmu Tajwid'), score: getAlqVal(9, ['TEORI ILMU TAJWID', 'TEORI TAJWID']) },
+                            { key: 'PENUNJANG_AYAT_PILIHAN', label: resolveSubjectLabel(headers[10], 'Hafalan Ayat-ayat Pilihan'), score: getAlqVal(10, ['AYAT PILIHAN', 'AYAT AYAT PILIHAN']) },
+                            { key: 'PENUNJANG_AMALAN_SHOLAT', label: resolveSubjectLabel(headers[11], 'Amalan Ibadah Sholat'), score: getAlqVal(11, ['AMALAN IBADAH SHOLAT', 'AMALAN SHOLAT']) },
+                            { key: 'PENUNJANG_MENULIS', label: resolveSubjectLabel(headers[12], 'Menulis Huruf Arab'), score: getAlqVal(12, ['MENULIS HURUF ARAB', 'MENULIS']) },
+                            { key: 'PENUNJANG_AQIDAH', label: resolveSubjectLabel(headers[13], 'Aqidah Islamiyah'), score: getAlqVal(13, ['AQIDAH ISLAMIYAH', 'AQIDAH']) },
+                            { key: 'PENUNJANG_AKHLAQ_KARIMAH', label: resolveSubjectLabel(headers[14], 'Akhlaqul Karimah'), score: getAlqVal(14, ['AKHLAQUL KARIMAH']) },
+                            { key: 'PENUNJANG_SURAT', label: resolveSubjectLabel(headers[15], 'Hafalan Surat-surat Pendek'), score: getAlqVal(15, ['HAFALAN SURAT', 'SURAT PENDEK']) },
+                            { key: 'PENUNJANG_DOA', label: resolveSubjectLabel(headers[16], "Hafalan Do'a Harian"), score: getAlqVal(16, ['DO A HARIAN', 'DOA HARIAN']) }
                         ]
                     },
                     {
                         title: 'C. AKHLAQ KESEHARIAN',
                         items: [
-                            { key: 'AKHLAQ_KEBERSIHAN', label: resolveSubjectLabel(headers[17], 'Kebersihan dan Kerapian'), score: getAlqVal(17, ['KEBERSIHAN'], 'Kebersihan dan Kerapian') },
-                            { key: 'AKHLAQ_KEDISIPLINAN', label: resolveSubjectLabel(headers[18], 'Kedisiplinan'), score: getAlqVal(18, ['KEDISIPLINAN'], 'Kedisiplinan') },
-                            { key: 'AKHLAQ_USTADZ', label: resolveSubjectLabel(headers[19], 'Akhlaq Kepada Ustadz/ah'), score: getAlqVal(19, ['AKHLAQ KEPADA USTADZ'], 'Akhlaq Kepada Ustadz/ah') },
-                            { key: 'AKHLAQ_TEMAN', label: resolveSubjectLabel(headers[20], 'Akhlaq Kepada Teman'), score: getAlqVal(20, ['AKHLAQ KEPADA TEMAN'], 'Akhlaq Kepada Teman') },
-                            { key: 'AKHLAQ_BELAJAR', label: resolveSubjectLabel(headers[21], 'Akhlaq Ketika Belajar'), score: getAlqVal(21, ['AKHLAQ KETIKA BELAJAR'], 'Akhlaq Ketika Belajar') }
+                            { key: 'AKHLAQ_KEBERSIHAN', label: resolveSubjectLabel(headers[17], 'Kebersihan dan Kerapian'), score: getAlqVal(17, ['KEBERSIHAN']) },
+                            { key: 'AKHLAQ_KEDISIPLINAN', label: resolveSubjectLabel(headers[18], 'Kedisiplinan'), score: getAlqVal(18, ['KEDISIPLINAN']) },
+                            { key: 'AKHLAQ_USTADZ', label: resolveSubjectLabel(headers[19], 'Akhlaq Kepada Ustadz/ah'), score: getAlqVal(19, ['AKHLAQ KEPADA USTADZ']) },
+                            { key: 'AKHLAQ_TEMAN', label: resolveSubjectLabel(headers[20], 'Akhlaq Kepada Teman'), score: getAlqVal(20, ['AKHLAQ KEPADA TEMAN']) },
+                            { key: 'AKHLAQ_BELAJAR', label: resolveSubjectLabel(headers[21], 'Akhlaq Ketika Belajar'), score: getAlqVal(21, ['AKHLAQ KETIKA BELAJAR']) }
                         ]
                     }
                 ];
@@ -1524,7 +1616,6 @@
             const targetTingkatNorm = norm(selectedTingkat);
             const targetTahunNorm = norm(selectedTahun);
 
-            // Ambil satu entri terbaru per santri pada Tingkat & Tahun yang sama
             const latestByStudent = new Map();
             allRowsInTab.forEach(r => {
                 const sName = norm(getColValue(r, ['NAMA SANTRI'], nameIdx));
@@ -1541,7 +1632,6 @@
 
             let cohortRows = Array.from(latestByStudent.values());
 
-            // Fallback jika filter tahun/tingkat spesifik tidak cocok dengan baris yang ada di tab nilai
             if (cohortRows.length === 0) {
                 const fallbackByStudent = new Map();
                 allRowsInTab.forEach(r => {
@@ -1622,7 +1712,6 @@
                 return null;
             }
 
-            // Ambil digit pertama setelah koma/titik: 0-4 dibulatkan ke bawah, 5-9 dibulatkan ke atas
             const fixedStr = num.toFixed(2);
             const parts = fixedStr.split('.');
             const intPart = parseInt(parts[0], 10);
@@ -1669,20 +1758,24 @@
 
         function renderTahfidzProgress(capaianText, batasanText, capaianKe, batasanKe) {
             const card = document.getElementById('tahfidz-progress-card');
+            if (!card) return;
             card.classList.remove('hidden');
-            document.getElementById('tahfidz-capaian-text').textContent = capaianText || '-';
-            document.getElementById('tahfidz-batasan-text').textContent = batasanText || '-';
+            setTextIfExists('tahfidz-capaian-text', capaianText || '-');
+            setTextIfExists('tahfidz-batasan-text', batasanText || '-');
 
             const total = batasanKe > 0 ? batasanKe : 0;
             const done = capaianKe > 0 ? capaianKe : 0;
             const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
 
-            document.getElementById('tahfidz-progress-label').textContent = `${done} / ${total} Surah (${pct}%)`;
-            document.getElementById('tahfidz-progress-bar').style.width = `${pct}%`;
+            setTextIfExists('tahfidz-progress-label', `${done} / ${total} Surah (${pct}%)`);
+            const bar = document.getElementById('tahfidz-progress-bar');
+            if (bar) bar.style.width = `${pct}%`;
         }
+
         function renderGradeTable(sections, classAverages = { itemAverages: {}, overallAverage: '-' }, tingkatStr = '', tabName = '') {
             const tbody = document.getElementById('raport-table-body');
             const tfoot = document.getElementById('raport-table-foot');
+            if (!tbody || !tfoot) return;
             tbody.innerHTML = '';
             tfoot.innerHTML = '';
 
@@ -1754,8 +1847,8 @@
             const tingkat = session.tingkat || getColValue(gradeRow, ['TINGKAT']) || getColValue(indukRow, ['TINGKAT'], 7) || '-';
             const tahun = session.tahun || getColValue(gradeRow, ['TAHUN']) || getColValue(indukRow, ['TAHUN'], 8) || '-';
 
-            document.getElementById('rep-nama').textContent = namaSantri;
-            document.getElementById('rep-nis').textContent = nis;
+            setTextIfExists('rep-nama', namaSantri);
+            setTextIfExists('rep-nis', nis);
 
             if (!preserveDropdownSelection) {
                 const tingkatSelect = document.getElementById('rep-tingkat-select');
@@ -1763,32 +1856,36 @@
                 if (tingkatSelect && tingkat) tingkatSelect.value = tingkat;
                 if (tahunSelect && tahun) tahunSelect.value = tahun;
             }
-            document.getElementById('rep-tingkat-print').textContent = tingkat;
-            document.getElementById('rep-tahun-print').textContent = tahun;
+            setTextIfExists('rep-tingkat-print', tingkat);
+            setTextIfExists('rep-tahun-print', tahun);
 
-            document.getElementById('rep-absen-sakit').textContent = absenSummary.sakit;
-            document.getElementById('rep-absen-ijin').textContent = absenSummary.ijin;
-            document.getElementById('rep-absen-lain').textContent = absenSummary.lain;
+            setTextIfExists('rep-absen-sakit', absenSummary.sakit);
+            setTextIfExists('rep-absen-ijin', absenSummary.ijin);
+            setTextIfExists('rep-absen-lain', absenSummary.lain);
 
             const warningEl = document.getElementById('raport-empty-warning');
             const tahfidzCard = document.getElementById('tahfidz-progress-card');
-            tahfidzCard.classList.add('hidden');
+            if (tahfidzCard) tahfidzCard.classList.add('hidden');
 
             let namaGuru = '';
             let nasihatGuru = '-';
 
             if (!gradeRow) {
-                warningEl.classList.remove('hidden');
-                document.getElementById('raport-table-body').innerHTML = `
-                    <tr>
-                        <td colspan="4" class="py-8 text-center text-slate-400">
-                            Belum ada data nilai yang tercatat pada tingkat <strong>${escapeHtml(tingkat)}</strong> tahun <strong>${escapeHtml(tahun)}</strong>.
-                        </td>
-                    </tr>
-                `;
-                document.getElementById('raport-table-foot').innerHTML = '';
+                if (warningEl) warningEl.classList.remove('hidden');
+                const tbody = document.getElementById('raport-table-body');
+                const tfoot = document.getElementById('raport-table-foot');
+                if (tbody) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="py-8 text-center text-slate-400">
+                                Belum ada data nilai yang tercatat pada tingkat <strong>${escapeHtml(tingkat)}</strong> tahun <strong>${escapeHtml(tahun)}</strong>.
+                            </td>
+                        </tr>
+                    `;
+                }
+                if (tfoot) tfoot.innerHTML = '';
             } else {
-                warningEl.classList.add('hidden');
+                if (warningEl) warningEl.classList.add('hidden');
                 const sections = buildGradeSections(tabName, gradeRow);
                 const classAverages = computeClassAverages(tabName, allRowsInTab, tingkat, tahun);
                 renderGradeTable(sections, classAverages, tingkat, tabName);
@@ -1814,7 +1911,7 @@
                 }
             }
 
-            document.getElementById('rep-nasihat-guru').textContent = nasihatGuru || '-';
+            setTextIfExists('rep-nasihat-guru', nasihatGuru || '-');
 
             const localSavedOrtu = getLocalNasihatOrtu(namaSantri, tingkat, tahun);
             const namaOrtuFromSheet = getColValue(ortuRow, ['NAMA ORANG TUA'], 1) ||
@@ -1825,9 +1922,9 @@
             const namaOrtu = (localSavedOrtu && localSavedOrtu.namaOrtu) || namaOrtuFromSheet;
             const nasihatOrtu = (localSavedOrtu && localSavedOrtu.nasihatOrtu) || nasihatOrtuFromSheet || 'Belum ada catatan dari orang tua.';
 
-            document.getElementById('rep-nama-ortu-label').textContent = namaOrtu ? `(${namaOrtu})` : '';
-            document.getElementById('rep-nasihat-ortu').textContent = nasihatOrtu;
-            document.getElementById('ttd-nama-ortu').textContent = namaOrtu ? `( ${namaOrtu} )` : '( .................................... )';
+            setTextIfExists('rep-nama-ortu-label', namaOrtu ? `(${namaOrtu})` : '');
+            setTextIfExists('rep-nasihat-ortu', nasihatOrtu);
+            setTextIfExists('ttd-nama-ortu', namaOrtu ? `( ${namaOrtu} )` : '( .................................... )');
 
             const inputNamaOrtu = document.getElementById('input-nama-ortu');
             const inputNasihatOrtu = document.getElementById('input-nasihat-ortu');
@@ -1837,30 +1934,26 @@
             }
             toggleEditNasihatOrtu(false);
 
-            // Kepala TPQ ditetapkan sebagai Hari Taryadi
-            document.getElementById('ttd-nama-kepala').textContent = 'Hari Taryadi';
             const kepalaImgEl = document.getElementById('ttd-img-kepala');
-            const kepalaNameEl = document.getElementById('ttd-nama-kepala');
-            kepalaImgEl.classList.add('hidden');
-            kepalaNameEl.classList.add('pt-10');
+            const kepalaNameEl = setTextIfExists('ttd-nama-kepala', 'Hari Taryadi');
+            if (kepalaImgEl) kepalaImgEl.classList.add('hidden');
+            if (kepalaNameEl) kepalaNameEl.classList.add('pt-10');
 
             const guruImgEl = document.getElementById('ttd-img-guru');
-            const guruNameEl = document.getElementById('ttd-nama-guru');
-            guruImgEl.classList.add('hidden');
-            guruNameEl.classList.add('pt-10');
-
             const cleanGuru = (namaGuru || '').trim();
-            guruNameEl.textContent = cleanGuru || '....................................';
+            const guruNameEl = setTextIfExists('ttd-nama-guru', cleanGuru || '....................................');
+            if (guruImgEl) guruImgEl.classList.add('hidden');
+            if (guruNameEl) guruNameEl.classList.add('pt-10');
 
             if (cleanGuru && Array.isArray(ttdRows)) {
                 const targetGuru = norm(cleanGuru);
                 const guruRow = ttdRows.find(r => norm(r.raw.join(' ')).includes(targetGuru));
                 if (guruRow) {
                     const urlGuru = guruRow.raw.find(v => v && v.startsWith('http'));
-                    if (urlGuru) {
+                    if (urlGuru && guruImgEl) {
                         guruImgEl.src = convertDriveImageUrl(urlGuru);
                         guruImgEl.classList.remove('hidden');
-                        guruNameEl.classList.remove('pt-10');
+                        if (guruNameEl) guruNameEl.classList.remove('pt-10');
                     }
                 }
             }
@@ -1932,7 +2025,8 @@
                 return;
             }
 
-            const namaSantri = document.getElementById('rep-nama').textContent.trim();
+            const repNamaEl = document.getElementById('rep-nama');
+            const namaSantri = repNamaEl ? repNamaEl.textContent.trim() : '';
             const tingkatSelect = document.getElementById('rep-tingkat-select');
             const tahunSelect = document.getElementById('rep-tahun-select');
             const tingkat = tingkatSelect ? tingkatSelect.value : '';
@@ -1956,15 +2050,14 @@
             };
 
             try {
-                // Simpan cadangan lokal agar langsung tampil & aman saat refresh
                 localStorage.setItem(
                     getNasihatOrtuStorageKey(namaSantri, tingkat, tahun),
                     JSON.stringify({ namaOrtu: namaOrtuVal, nasihatOrtu: nasihatVal })
                 );
 
-                document.getElementById('rep-nama-ortu-label').textContent = namaOrtuVal ? `(${namaOrtuVal})` : '';
-                document.getElementById('rep-nasihat-ortu').textContent = nasihatVal;
-                document.getElementById('ttd-nama-ortu').textContent = namaOrtuVal ? `( ${namaOrtuVal} )` : '( .................................... )';
+                setTextIfExists('rep-nama-ortu-label', namaOrtuVal ? `(${namaOrtuVal})` : '');
+                setTextIfExists('rep-nasihat-ortu', nasihatVal);
+                setTextIfExists('ttd-nama-ortu', namaOrtuVal ? `( ${namaOrtuVal} )` : '( .................................... )');
 
                 if (APPS_SCRIPT_WEBAPP_URL) {
                     await fetch(APPS_SCRIPT_WEBAPP_URL, {
@@ -2012,28 +2105,30 @@
             const tglMasuk = getColValue(indukRow, ['TANGGAL - MASUK', 'MASUK'], 25) || '-';
             const fotoUrl = convertDriveImageUrl(getColValue(indukRow, ['FOTO SANTRI', 'FOTO'], 2));
 
-            document.getElementById('bio-status-badge').textContent = status.toUpperCase();
-            document.getElementById('bio-nama-card').textContent = nama;
-            document.getElementById('bio-panggilan-card').textContent = `Panggilan: ${panggilan}`;
-            document.getElementById('bio-nis-card').textContent = nis;
-            document.getElementById('bio-tingkat-card').textContent = tingkat;
-            document.getElementById('bio-tgl-masuk-card').textContent = tglMasuk;
+            setTextIfExists('bio-status-badge', status.toUpperCase());
+            setTextIfExists('bio-nama-card', nama);
+            setTextIfExists('bio-panggilan-card', `Panggilan: ${panggilan}`);
+            setTextIfExists('bio-nis-card', nis);
+            setTextIfExists('bio-tingkat-card', tingkat);
+            setTextIfExists('bio-tgl-masuk-card', tglMasuk);
 
             const initials = nama.split(' ').slice(0, 2).map(w => w[0] || '').join('') || 'S';
             const fallbackPhoto = `https://placehold.co/220x260/065f46/ffffff?text=${encodeURIComponent(initials)}`;
             const bioFotoEl = document.getElementById('bio-foto');
-            bioFotoEl.onerror = () => { bioFotoEl.src = fallbackPhoto; };
-            bioFotoEl.src = fotoUrl || fallbackPhoto;
+            if (bioFotoEl) {
+                bioFotoEl.onerror = () => { bioFotoEl.src = fallbackPhoto; };
+                bioFotoEl.src = fotoUrl || fallbackPhoto;
+            }
 
-            document.getElementById('bio-nama').textContent = nama;
-            document.getElementById('bio-panggilan').textContent = panggilan;
-            document.getElementById('bio-gender').textContent = gender;
-            document.getElementById('bio-ttl').textContent = ttl;
-            document.getElementById('bio-alamat').textContent = alamat;
-            document.getElementById('bio-ayah').textContent = ayah;
-            document.getElementById('bio-kerja-ayah').textContent = kerjaAyah;
-            document.getElementById('bio-ibu').textContent = ibu;
-            document.getElementById('bio-kerja-ibu').textContent = kerjaIbu;
+            setTextIfExists('bio-nama', nama);
+            setTextIfExists('bio-panggilan', panggilan);
+            setTextIfExists('bio-gender', gender);
+            setTextIfExists('bio-ttl', ttl);
+            setTextIfExists('bio-alamat', alamat);
+            setTextIfExists('bio-ayah', ayah);
+            setTextIfExists('bio-kerja-ayah', kerjaAyah);
+            setTextIfExists('bio-ibu', ibu);
+            setTextIfExists('bio-kerja-ibu', kerjaIbu);
         }
 
         // ===================================================================
@@ -2041,7 +2136,7 @@
         // ===================================================================
         function renderAbsensiSection(absenRows, studentNameNorm, tahunFilter) {
             const tbody = document.getElementById('absensi-table-body');
-            document.getElementById('absen-tahun-badge').textContent = `Tahun: ${tahunFilter || '-'}`;
+            setTextIfExists('absen-tahun-badge', `Tahun: ${tahunFilter || '-'}`);
 
             const matching = (absenRows || []).filter(r => {
                 const rName = norm(getColValue(r, ['NAMA SANTRI'], 2));
@@ -2055,14 +2150,16 @@
             let totalLain = 0;
 
             if (matching.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Alhamdulillah, belum ada catatan ketidakhadiran.</td></tr>';
-                document.getElementById('card-absen-sakit').textContent = '0';
-                document.getElementById('card-absen-ijin').textContent = '0';
-                document.getElementById('card-absen-lain').textContent = '0';
+                if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Alhamdulillah, belum ada catatan ketidakhadiran.</td></tr>';
+                }
+                setTextIfExists('card-absen-sakit', '0');
+                setTextIfExists('card-absen-ijin', '0');
+                setTextIfExists('card-absen-lain', '0');
                 return { sakit: 0, ijin: 0, lain: 0 };
             }
 
-            tbody.innerHTML = '';
+            if (tbody) tbody.innerHTML = '';
             matching.forEach((r, idx) => {
                 const tgl = getColValue(r, ['TANGGAL ABSEN'], 5) || '-';
                 const sakit = parseInt(getColValue(r, ['SAKIT'], 6), 10) || 0;
@@ -2081,21 +2178,23 @@
                 else if (ijin > 0) statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">Ijin (${ijin})</span>`;
                 else if (lain > 0) statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Lain-lain (${lain})</span>`;
 
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-2.5 px-4 text-center text-slate-500">${idx + 1}</td>
-                        <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtml(tgl)}</td>
-                        <td class="py-2.5 px-4 text-slate-600">${escapeHtml(bulan)}</td>
-                        <td class="py-2.5 px-4 text-center">${statusBadge}</td>
-                        <td class="py-2.5 px-4 text-slate-700">${escapeHtml(ket)}</td>
-                        <td class="py-2.5 px-4 text-slate-500 text-xs">${escapeHtml(guru)}</td>
-                    </tr>
-                `;
+                if (tbody) {
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2.5 px-4 text-center text-slate-500">${idx + 1}</td>
+                            <td class="py-2.5 px-4 font-medium text-slate-900">${escapeHtml(tgl)}</td>
+                            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(bulan)}</td>
+                            <td class="py-2.5 px-4 text-center">${statusBadge}</td>
+                            <td class="py-2.5 px-4 text-slate-700">${escapeHtml(ket)}</td>
+                            <td class="py-2.5 px-4 text-slate-500 text-xs">${escapeHtml(guru)}</td>
+                        </tr>
+                    `;
+                }
             });
 
-            document.getElementById('card-absen-sakit').textContent = String(totalSakit);
-            document.getElementById('card-absen-ijin').textContent = String(totalIjin);
-            document.getElementById('card-absen-lain').textContent = String(totalLain);
+            setTextIfExists('card-absen-sakit', String(totalSakit));
+            setTextIfExists('card-absen-ijin', String(totalIjin));
+            setTextIfExists('card-absen-lain', String(totalLain));
 
             return { sakit: totalSakit, ijin: totalIjin, lain: totalLain };
         }
@@ -2104,44 +2203,44 @@
         // 11. RENDER MODE DEMO
         // ===================================================================
         function renderDemoDashboard(demo) {
-            document.getElementById('nav-santri-subtitle').textContent = `${demo.login.username} • ${demo.login.tingkat}`;
-            document.getElementById('rep-nama').textContent = demo.login.username;
-            document.getElementById('rep-nis').textContent = demo.login.nis;
+            setTextIfExists('nav-santri-subtitle', `${demo.login.username} • ${demo.login.tingkat}`);
+            setTextIfExists('rep-nama', demo.login.username);
+            setTextIfExists('rep-nis', demo.login.nis);
             populateRaportDropdowns(DEFAULT_TINGKAT_OPTIONS, demo.login.tingkat, DEFAULT_TAHUN_OPTIONS, demo.login.tahun);
-            document.getElementById('raport-empty-warning').classList.add('hidden');
+            document.getElementById('raport-empty-warning')?.classList.add('hidden');
             renderGradeTable(demo.nilai.sections, { itemAverages: {}, overallAverage: '-' }, demo.login.tingkat, '');
 
-            document.getElementById('rep-nasihat-guru').textContent = demo.nilai.nasihatGuru;
-            document.getElementById('rep-nama-ortu-label').textContent = `(${demo.nasihatOrtu.namaOrtu})`;
-            document.getElementById('rep-nasihat-ortu').textContent = demo.nasihatOrtu.nasihat;
-            document.getElementById('ttd-nama-ortu').textContent = `( ${demo.nasihatOrtu.namaOrtu} )`;
-            document.getElementById('ttd-nama-kepala').textContent = 'Hari Taryadi';
-            document.getElementById('ttd-nama-guru').textContent = demo.nilai.guru;
+            setTextIfExists('rep-nasihat-guru', demo.nilai.nasihatGuru);
+            setTextIfExists('rep-nama-ortu-label', `(${demo.nasihatOrtu.namaOrtu})`);
+            setTextIfExists('rep-nasihat-ortu', demo.nasihatOrtu.nasihat);
+            setTextIfExists('ttd-nama-ortu', `( ${demo.nasihatOrtu.namaOrtu} )`);
+            setTextIfExists('ttd-nama-kepala', 'Hari Taryadi');
+            setTextIfExists('ttd-nama-guru', demo.nilai.guru);
 
             const b = demo.biodata;
-            document.getElementById('bio-status-badge').textContent = b.status;
-            document.getElementById('bio-nama-card').textContent = b.nama;
-            document.getElementById('bio-panggilan-card').textContent = `Panggilan: ${b.panggilan}`;
-            document.getElementById('bio-nis-card').textContent = demo.login.nis;
-            document.getElementById('bio-tingkat-card').textContent = b.tingkat;
-            document.getElementById('bio-tgl-masuk-card').textContent = b.tglMasuk;
-            document.getElementById('bio-nama').textContent = b.nama;
-            document.getElementById('bio-panggilan').textContent = b.panggilan;
-            document.getElementById('bio-gender').textContent = b.gender;
-            document.getElementById('bio-ttl').textContent = `${b.tempatLahir}, ${b.tglLahir}`;
-            document.getElementById('bio-alamat').textContent = b.alamat;
-            document.getElementById('bio-ayah').textContent = b.ayah;
-            document.getElementById('bio-kerja-ayah').textContent = b.kerjaAyah;
-            document.getElementById('bio-ibu').textContent = b.ibu;
-            document.getElementById('bio-kerja-ibu').textContent = b.kerjaIbu;
+            setTextIfExists('bio-status-badge', b.status);
+            setTextIfExists('bio-nama-card', b.nama);
+            setTextIfExists('bio-panggilan-card', `Panggilan: ${b.panggilan}`);
+            setTextIfExists('bio-nis-card', demo.login.nis);
+            setTextIfExists('bio-tingkat-card', b.tingkat);
+            setTextIfExists('bio-tgl-masuk-card', b.tglMasuk);
+            setTextIfExists('bio-nama', b.nama);
+            setTextIfExists('bio-panggilan', b.panggilan);
+            setTextIfExists('bio-gender', b.gender);
+            setTextIfExists('bio-ttl', `${b.tempatLahir}, ${b.tglLahir}`);
+            setTextIfExists('bio-alamat', b.alamat);
+            setTextIfExists('bio-ayah', b.ayah);
+            setTextIfExists('bio-kerja-ayah', b.kerjaAyah);
+            setTextIfExists('bio-ibu', b.ibu);
+            setTextIfExists('bio-kerja-ibu', b.kerjaIbu);
 
-            document.getElementById('rep-absen-sakit').textContent = '1';
-            document.getElementById('rep-absen-ijin').textContent = '0';
-            document.getElementById('rep-absen-lain').textContent = '0';
-            document.getElementById('card-absen-sakit').textContent = '1';
-            document.getElementById('card-absen-ijin').textContent = '0';
-            document.getElementById('card-absen-lain').textContent = '0';
-            document.getElementById('absen-tahun-badge').textContent = `Tahun: ${demo.login.tahun}`;
+            setTextIfExists('rep-absen-sakit', '1');
+            setTextIfExists('rep-absen-ijin', '0');
+            setTextIfExists('rep-absen-lain', '0');
+            setTextIfExists('card-absen-sakit', '1');
+            setTextIfExists('card-absen-ijin', '0');
+            setTextIfExists('card-absen-lain', '0');
+            setTextIfExists('absen-tahun-badge', `Tahun: ${demo.login.tahun}`);
 
             activeStudentBundle = {
                 isDemo: true,
@@ -2173,12 +2272,12 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             const now = new Date();
-            document.getElementById('footer-year').textContent = now.getFullYear();
-            document.getElementById('raport-doc-date').textContent = now.toLocaleDateString('id-ID', {
+            setTextIfExists('footer-year', now.getFullYear());
+            setTextIfExists('raport-doc-date', now.toLocaleDateString('id-ID', {
                 day: 'numeric',
                 month: 'long',
                 year: 'numeric'
-            });
+            }));
 
             populateStudentDropdown(false);
 
