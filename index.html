@@ -662,315 +662,18 @@
 
         const DEFAULT_TAHUN_OPTIONS = ['2025', '2026', '2027', '2028', '2029', '2030'];
 
-        function populateRaportDropdowns(tingkatOptions, selectedTingkat, tahunOptions, selectedTahun) {
-            const tingkatSelect = document.getElementById('rep-tingkat-select');
-            const tingkatPrint = document.getElementById('rep-tingkat-print');
-            const tahunSelect = document.getElementById('rep-tahun-select');
-            const tahunPrint = document.getElementById('rep-tahun-print');
-
-            const mergedTingkat = [];
-            const seenTingkat = new Set();
-            [...(tingkatOptions || []), selectedTingkat].forEach(val => {
-                const clean = String(val || '').trim();
-                if (!clean) return;
-                const key = norm(clean);
-                if (!seenTingkat.has(key)) {
-                    seenTingkat.add(key);
-                    mergedTingkat.push(clean);
-                }
-            });
-
-            if (tingkatSelect) {
-                tingkatSelect.innerHTML = mergedTingkat.map(opt => {
-                    const isMatch = selectedTingkat && norm(opt) === norm(selectedTingkat);
-                    return `<option value="${escapeHtml(opt)}" ${isMatch ? 'selected' : ''}>${escapeHtml(opt)}</option>`;
-                }).join('');
-                if (!tingkatSelect.value && mergedTingkat.length > 0) {
-                    tingkatSelect.value = mergedTingkat[0];
-                }
-            }
-            if (tingkatPrint) {
-                tingkatPrint.textContent = (tingkatSelect && tingkatSelect.value) || selectedTingkat || '-';
-            }
-
-            const mergedTahun = [...DEFAULT_TAHUN_OPTIONS];
-            const seenTahun = new Set(mergedTahun.map(y => norm(y)));
-            [...(tahunOptions || []), selectedTahun].forEach(val => {
-                const clean = String(val || '').trim();
-                if (!clean) return;
-                const key = norm(clean);
-                if (!seenTahun.has(key)) {
-                    seenTahun.add(key);
-                    mergedTahun.push(clean);
-                }
-            });
-
-            if (tahunSelect) {
-                tahunSelect.innerHTML = mergedTahun.map(opt => {
-                    const isMatch = selectedTahun && norm(opt) === norm(selectedTahun);
-                    return `<option value="${escapeHtml(opt)}" ${isMatch ? 'selected' : ''}>${escapeHtml(opt)}</option>`;
-                }).join('');
-                if (!tahunSelect.value && mergedTahun.length > 0) {
-                    tahunSelect.value = mergedTahun[0];
-                }
-            }
-            if (tahunPrint) {
-                tahunPrint.textContent = (tahunSelect && tahunSelect.value) || selectedTahun || '-';
-            }
-        }
-
-        function collectAvailableTingkatAndTahun(allGradeRowsArrays, indukRows, loginRows, indukRow, gradeRow) {
-            const tingkatList = [...DEFAULT_TINGKAT_OPTIONS];
-            const tahunList = [...DEFAULT_TAHUN_OPTIONS];
-
-            const pushTingkat = (v) => {
-                const clean = String(v || '').trim();
-                if (!clean) return;
-                if (!tingkatList.some(item => norm(item) === norm(clean))) {
-                    tingkatList.push(clean);
-                }
-            };
-
-            const pushTahun = (v) => {
-                const clean = String(v || '').trim();
-                if (!clean) return;
-                if (!tahunList.some(item => norm(item) === norm(clean))) {
-                    tahunList.push(clean);
-                }
-            };
-
-            (indukRows || []).forEach(r => {
-                pushTingkat(getColValue(r, ['TINGKAT'], 6));
-                pushTahun(getColValue(r, ['TAHUN'], 7));
-            });
-
-            (loginRows || []).forEach(r => {
-                pushTingkat(r.raw[5] || getColValue(r, ['TINGKAT']));
-                pushTahun(r.raw[6] || getColValue(r, ['TAHUN']));
-            });
-
-            (allGradeRowsArrays || []).forEach(rows => {
-                (rows || []).forEach(r => {
-                    pushTingkat(getColValue(r, ['TINGKAT']));
-                    pushTahun(getColValue(r, ['TAHUN']));
-                });
-            });
-
-            pushTingkat(getColValue(indukRow, ['TINGKAT'], 6));
-            pushTahun(getColValue(indukRow, ['TAHUN'], 7));
-            pushTingkat(getColValue(gradeRow, ['TINGKAT']));
-            pushTahun(getColValue(gradeRow, ['TAHUN']));
-
-            return { tingkatList, tahunList };
-        }
-
-        function findMatchingGradeRow(rows, tabName, studentNameNorm, selectedTingkat, selectedTahun) {
-            if (!Array.isArray(rows) || rows.length === 0) return null;
-            const tingkatIdx = tabName === 'JLD2-5' ? 5 : 3;
-            const tahunIdx = tabName === 'JLD2-5' ? 6 : 4;
-            const nameIdx = tabName === 'JLD2-5' ? 4 : 2;
-
-            const targetTingkatNorm = norm(selectedTingkat);
-            const targetTahunNorm = norm(selectedTahun);
-
-            const byStudent = rows.filter(r => norm(getColValue(r, ['NAMA SANTRI'], nameIdx)) === studentNameNorm);
-            if (byStudent.length === 0) return null;
-
-            const exactMatch = byStudent.find(r => {
-                const rTingkat = norm(getColValue(r, ['TINGKAT'], tingkatIdx));
-                const rTahun = norm(getColValue(r, ['TAHUN'], tahunIdx));
-                const tingkatOk = !targetTingkatNorm || !rTingkat || rTingkat === targetTingkatNorm;
-                const tahunOk = !targetTahunNorm || !rTahun || rTahun === targetTahunNorm;
-                return tingkatOk && tahunOk;
-            });
-            if (exactMatch) return exactMatch;
-
-            const byYear = byStudent.find(r => {
-                const rTahun = norm(getColValue(r, ['TAHUN'], tahunIdx));
-                return !targetTahunNorm || !rTahun || rTahun === targetTahunNorm;
-            });
-            if (byYear) return byYear;
-
-            return byStudent[byStudent.length - 1];
-        }
-
-        async function handleRaportFilterChange() {
-            const tingkatSelect = document.getElementById('rep-tingkat-select');
-            const tahunSelect = document.getElementById('rep-tahun-select');
-            const tingkatPrint = document.getElementById('rep-tingkat-print');
-            const tahunPrint = document.getElementById('rep-tahun-print');
-
-            const chosenTingkat = tingkatSelect ? tingkatSelect.value : '';
-            const chosenTahun = tahunSelect ? tahunSelect.value : '';
-
-            if (tingkatPrint) tingkatPrint.textContent = chosenTingkat || '-';
-            if (tahunPrint) tahunPrint.textContent = chosenTahun || '-';
-
-            if (!activeStudentBundle) return;
-
-            if (activeStudentBundle.isDemo) {
-                const demo = activeStudentBundle.demo;
-                const selectedSession = {
-                    ...currentSession,
-                    tingkat: chosenTingkat || demo.login.tingkat,
-                    tahun: chosenTahun || demo.login.tahun
-                };
-                renderRaportLive(
-                    selectedSession,
-                    resolveGradeSheetTab(selectedSession.tingkat),
-                    null,
-                    null,
-                    null,
-                    activeStudentBundle.absenSummary,
-                    []
-                );
-                // Kembalikan nilai demo jika tingkat & tahun sesuai bawaan demo
-                if (norm(selectedSession.tingkat) === norm(demo.login.tingkat) && norm(selectedSession.tahun) === norm(demo.login.tahun)) {
-                    renderDemoDashboard(demo);
-                } else {
-                    document.getElementById('rep-nama').textContent = demo.login.username;
-                    document.getElementById('rep-nis').textContent = demo.login.nis;
-                    document.getElementById('raport-empty-warning').classList.remove('hidden');
-                    document.getElementById('tahfidz-progress-card').classList.add('hidden');
-                    document.getElementById('raport-table-body').innerHTML = `
-                        <tr>
-                            <td colspan="4" class="py-8 text-center text-slate-400">
-                                Belum ada data demo untuk tingkat <strong>${escapeHtml(selectedSession.tingkat)}</strong> tahun <strong>${escapeHtml(selectedSession.tahun)}</strong>.
-                            </td>
-                        </tr>
-                    `;
-                    document.getElementById('raport-table-foot').innerHTML = '';
-                }
-                return;
-            }
-
-            const {
-                session,
-                studentNameNorm,
-                indukMatch,
-                ortuRows,
-                absenSummary,
-                ttdRows,
-                gradeSheetCache
-            } = activeStudentBundle;
-
-            const targetTab = resolveGradeSheetTab(chosenTingkat || session.tingkat);
-            let rowsForTab = gradeSheetCache[targetTab];
-
-            if (!rowsForTab) {
-                try {
-                    rowsForTab = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, targetTab);
-                } catch (_) {
-                    rowsForTab = [];
-                }
-                gradeSheetCache[targetTab] = rowsForTab;
-            }
-
-            const matchingOrtu = (ortuRows || []).filter(r => norm(getColValue(r, ['NAMA SANTRI'], 2)) === studentNameNorm);
-            const ortuMatch = matchingOrtu.length > 0 ? matchingOrtu[matchingOrtu.length - 1] : null;
-            const gradeMatch = findMatchingGradeRow(rowsForTab, targetTab, studentNameNorm, chosenTingkat, chosenTahun);
-
-            const activeFilterSession = {
-                ...session,
-                tingkat: chosenTingkat || session.tingkat,
-                tahun: chosenTahun || session.tahun
-            };
-
-            renderRaportLive(activeFilterSession, targetTab, gradeMatch, ortuMatch, indukMatch, absenSummary, ttdRows, true, rowsForTab);
-        }
-
         // ===================================================================
-        // 2. DATA DEMO (FALLBACK JIKA SHEET PRIVAT / UNTUK UJI COBA)
+        // 2. HELPER NORMALISASI TEKS, SANITASI HTML & GVIZ PARSER
         // ===================================================================
-        const DEMO_STUDENTS = {
-            paud: {
-                login: { username: 'AISYAH ALMAHYRA', nis: '14', status: 'AKTIF', tingkat: 'PAUD', tahun: '2025' },
-                biodata: {
-                    nama: 'AISYAH ALMAHYRA',
-                    panggilan: 'AISYAH',
-                    gender: 'Perempuan',
-                    tempatLahir: 'Sidoarjo',
-                    tglLahir: '14 Mei 2019',
-                    alamat: 'Jl. Masjid Al Ikhlas No. 12',
-                    desa: 'Sukodono',
-                    kecamatan: 'Sukodono',
-                    kabupaten: 'Sidoarjo',
-                    ayah: 'AHMAD FAUZI',
-                    kerjaAyah: 'Karyawan Swasta',
-                    ibu: 'SITI AMINAH',
-                    kerjaIbu: 'Ibu Rumah Tangga',
-                    tglMasuk: '10 Juli 2024',
-                    status: 'AKTIF',
-                    tingkat: 'PAUD'
-                },
-                nilai: {
-                    guru: 'NUR KAMILIAH',
-                    nasihatGuru: 'Anak shalihah rajin mengaji dan santun kepada ustadzah. Terus semangat menghafal surat pendek di rumah.',
-                    sections: [
-                        {
-                            title: 'A. MATERI POKOK',
-                            items: [
-                                { key: 'POKOK_KELANCARAN', label: 'Kelancaran', score: 'BAIK', classAvg: '-' },
-                                { key: 'POKOK_FASHOHAH', label: 'Fashohah', score: 'BAIK', classAvg: '-' },
-                                { key: 'POKOK_TAJWID', label: 'Tajwid', score: 'CUKUP', classAvg: '-' },
-                                { key: 'POKOK_SUARA', label: 'Suara dan Lagu', score: 'BAIK', classAvg: '-' }
-                            ]
-                        },
-                        {
-                            title: 'B. MATERI PENUNJANG',
-                            items: [
-                                { key: 'PENUNJANG_SURAT', label: 'Hafalan Surat', score: 'BAIK', classAvg: '-' },
-                                { key: 'PENUNJANG_BACAAN_SHOLAT', label: 'Bacaan Sholat', score: 'BAIK', classAvg: '-' },
-                                { key: 'PENUNJANG_PRAKTEK_SHOLAT', label: 'Praktek Sholat', score: 'BAIK', classAvg: '-' },
-                                { key: 'PENUNJANG_DOA', label: 'Doa Harian', score: 'BAIK', classAvg: '-' },
-                                { key: 'PENUNJANG_ADAB', label: 'Adab Harian', score: 'BAIK', classAvg: '-' },
-                                { key: 'PENUNJANG_MENULIS', label: 'Menulis Huruf Arab', score: 'CUKUP', classAvg: '-' },
-                                { key: 'PENUNJANG_AQIDAH', label: 'Aqidah Islamiyah', score: 'BAIK', classAvg: '-' }
-                            ]
-                        },
-                        {
-                            title: 'C. MATERI LOKAL',
-                            items: [
-                                { key: 'LOKAL_HADITS', label: 'Hadits Nabi', score: 'BAIK', classAvg: '-' },
-                                { key: 'LOKAL_ARAB', label: 'Bahasa Arab', score: 'BAIK', classAvg: '-' }
-                            ]
-                        },
-                        {
-                            title: 'D. AKHLAQ KESEHARIAN',
-                            items: [
-                                { key: 'AKHLAQ_KEBERSIHAN', label: 'Kebersihan & Kerapian', score: 'B', classAvg: '-' },
-                                { key: 'AKHLAQ_KEDISIPLINAN', label: 'Kedisiplinan', score: 'B', classAvg: '-' },
-                                { key: 'AKHLAQ_USTADZ', label: 'Akhlaq Kepada Ustadz/ah', score: 'B', classAvg: '-' },
-                                { key: 'AKHLAQ_TEMAN', label: 'Akhlaq Kepada Teman', score: 'B', classAvg: '-' },
-                                { key: 'AKHLAQ_BELAJAR', label: 'Akhlaq Ketika Belajar', score: 'B', classAvg: '-' }
-                            ]
-                        }
-                    ]
-                },
-                nasihatOrtu: {
-                    namaOrtu: 'Ahmad Fauzi',
-                    nasihat: 'Terima kasih atas bimbingan ustadzah, ananda semakin senang belajar mengaji di rumah.'
-                },
-                absensi: [
-                    { tanggal: '12/11/2025', bulan: 'November', sakit: 1, ijin: 0, lain: 0, ket: 'Demam ringan', guru: 'Nur Kamiliah' }
-                ]
-            }
-        };
-
-        // ===================================================================
-        // 3. HELPER GOOGLE VISUALIZATION API & NORMALISASI TEKS
-        // ===================================================================
-        function norm(str) {
-            return String(str || '')
+        function norm(val) {
+            return String(val || '')
                 .toUpperCase()
-                .replace(/[\u200B-\u200D\uFEFF]/g, '')
-                .replace(/[^A-Z0-9]/g, ' ')
-                .replace(/\s+/g, ' ')
+                .replace(/[^A-Z0-9]+/g, ' ')
                 .trim();
         }
 
         function escapeHtml(str) {
-            return String(str || '')
+            return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -978,355 +681,576 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function parseGvizResponse(text) {
-            const startIdx = text.indexOf('{');
-            const endIdx = text.lastIndexOf('}');
+        function extractCellText(cell) {
+            if (!cell) return '';
+            if (cell.v !== null && cell.v !== undefined) {
+                if (typeof cell.v === 'number') {
+                    // Hindari angka persentase desimal kecil tertukar jika ada format
+                    if (cell.f && String(cell.f).includes('%') && cell.v <= 1 && cell.v > 0) {
+                        return String(cell.f).trim();
+                    }
+                    return String(cell.v);
+                }
+                if (typeof cell.v === 'string') {
+                    // Tangani format Date(YYYY,M,D) dari Google Visualization API
+                    const dateMatch = cell.v.match(/^Date\((\d+),(\d+),(\d+)/);
+                    if (dateMatch) {
+                        return cell.f ? String(cell.f).trim() : `${dateMatch[3].padStart(2, '0')}/${String(Number(dateMatch[2]) + 1).padStart(2, '0')}/${dateMatch[1]}`;
+                    }
+                    return cell.v.trim();
+                }
+                return String(cell.v).trim();
+            }
+            if (cell.f !== null && cell.f !== undefined) {
+                return String(cell.f).trim();
+            }
+            return '';
+        }
+
+        function parseGvizResponse(responseText) {
+            const startIdx = responseText.indexOf('{');
+            const endIdx = responseText.lastIndexOf('}');
             if (startIdx === -1 || endIdx === -1) {
-                throw new Error('Format respon Google Sheets tidak valid.');
+                throw new Error('Format respons Google Sheets tidak valid.');
             }
-            const jsonStr = text.substring(startIdx, endIdx + 1);
-            const data = JSON.parse(jsonStr);
-            if (data.status === 'error') {
-                throw new Error((data.errors && data.errors[0] && data.errors[0].detailed_message) || 'Gagal membaca sheet.');
-            }
+            const json = JSON.parse(responseText.substring(startIdx, endIdx + 1));
+            const table = json.table || {};
+            const cols = table.cols || [];
+            const rawRows = table.rows || [];
 
-            const table = data.table || {};
-            const cols = (table.cols || []).map(c => (c.label || c.id || '').trim());
-            const rows = table.rows || [];
+            const colLabels = cols.map(c => (c && c.label ? String(c.label).trim() : ''));
+            const hasColLabels = colLabels.some(l => l !== '');
 
-            let headerRowIndex = -1;
-            let bestScore = 0;
-            const keywords = ['USERNAME', 'NAMA SANTRI', 'NO. INDUK', 'TINGKAT', 'TAHUN', 'TIMESTAMP', 'NAMA GURU'];
+            const matrix = rawRows.map(r => {
+                const cells = (r && r.c) || [];
+                return cols.map((_, idx) => extractCellText(cells[idx]));
+            });
 
-            for (let r = 0; r < Math.min(rows.length, 8); r++) {
-                const cells = (rows[r].c || []).map(cell => (cell && (cell.f || cell.v) != null ? String(cell.f || cell.v).trim() : ''));
-                let score = 0;
-                cells.forEach(val => {
-                    const nVal = norm(val);
-                    if (keywords.some(k => nVal.includes(k))) score++;
-                });
-                if (score > bestScore) {
-                    bestScore = score;
-                    headerRowIndex = r;
-                }
-            }
+            // Deteksi baris header jika label kolom gviz kosong (seperti pada sheet Buku Induk / Data Akademis)
+            let headerRowIdx = -1;
+            let subHeaderRowIdx = -1;
 
-            let finalHeaders = cols;
-            let subHeaders = [];
-            let dataStartRow = 0;
-
-            if (bestScore >= 2 && headerRowIndex >= 0) {
-                const mainRowCells = (rows[headerRowIndex].c || []).map(cell =>
-                    cell && (cell.f || cell.v) != null ? String(cell.f || cell.v).trim() : ''
-                );
-                const nextRowCells = rows[headerRowIndex + 1]
-                    ? (rows[headerRowIndex + 1].c || []).map(cell =>
-                        cell && (cell.f || cell.v) != null ? String(cell.f || cell.v).trim() : ''
-                    )
-                    : [];
-
-                const subKeywords = ['NAMA', 'AGAMA', 'PEKERJAAN', 'PENDIDIKAN', 'MASUK', 'KELUAR', 'SAKIT', 'IJIN', 'LAIN LAIN', 'KETERANGAN', 'KELANCARAN', 'FASHOHAH', 'TAJWID'];
-                const nextIsSubHeader = nextRowCells.some(v => subKeywords.includes(norm(v)));
-
-                if (nextIsSubHeader) {
-                    subHeaders = nextRowCells;
-                    let lastGroup = '';
-                    finalHeaders = mainRowCells.map((h, idx) => {
-                        if (h) lastGroup = h;
-                        const sub = nextRowCells[idx] || '';
-                        if (lastGroup && sub && norm(lastGroup) !== norm(sub)) {
-                            return `${lastGroup} - ${sub}`;
+            if (!hasColLabels) {
+                for (let i = 0; i < Math.min(matrix.length, 15); i++) {
+                    const rowJoined = norm(matrix[i].join(' '));
+                    if (
+                        rowJoined.includes('NAMA SANTRI') ||
+                        rowJoined.includes('USERNAME') ||
+                        rowJoined.includes('NO INDUK') ||
+                        rowJoined.includes('NAMA GURU') ||
+                        rowJoined.includes('NAMA USTADZAH') ||
+                        (rowJoined.includes('NAMA') && (rowJoined.includes('TINGKAT') || rowJoined.includes('TAHUN') || rowJoined.includes('FASHOHAH')))
+                    ) {
+                        headerRowIdx = i;
+                        if (i + 1 < matrix.length) {
+                            const nextJoined = norm(matrix[i + 1].join(' '));
+                            if (
+                                nextJoined.includes('KELANCARAN') ||
+                                nextJoined.includes('FASHOHAH') ||
+                                nextJoined.includes('TAJWID') ||
+                                nextJoined.includes('PEKERJAAN') ||
+                                nextJoined.includes('SAKIT')
+                            ) {
+                                subHeaderRowIdx = i + 1;
+                            }
                         }
-                        return sub || lastGroup || cols[idx] || `COL_${idx}`;
-                    });
-                    dataStartRow = headerRowIndex + 2;
-                } else {
-                    finalHeaders = mainRowCells.map((h, idx) => h || cols[idx] || `COL_${idx}`);
-                    dataStartRow = headerRowIndex + 1;
+                        break;
+                    }
                 }
             }
+
+            // Jika headerRowIdx tidak ketemu namun ada baris yang mengandung materi pokok Al Qur'an / Fashohah / Tajwid
+            if (!hasColLabels && headerRowIdx === -1) {
+                for (let i = 0; i < Math.min(matrix.length, 15); i++) {
+                    const rowJoined = norm(matrix[i].join(' '));
+                    if (
+                        rowJoined.includes('MATERI POKOK') ||
+                        rowJoined.includes('AL QUR AN') ||
+                        rowJoined.includes('ALQUR AN') ||
+                        rowJoined.includes('FASHOHAH')
+                    ) {
+                        headerRowIdx = i;
+                        break;
+                    }
+                }
+            }
+
+            const baseHeaders = hasColLabels
+                ? colLabels
+                : (headerRowIdx >= 0 ? matrix[headerRowIdx] : []);
+            const subHeaders = subHeaderRowIdx >= 0 ? matrix[subHeaderRowIdx] : [];
+
+            const combinedHeaders = matrix[0] ? matrix[0].map((_, idx) => {
+                const h1 = (baseHeaders[idx] || '').trim();
+                const h2 = (subHeaders[idx] || '').trim();
+                const h2Norm = norm(h2);
+                const isInstructionSub =
+                    h2Norm.includes('ISI DENGAN ANGKA') ||
+                    h2Norm.includes('ANTARA 1') ||
+                    h2Norm.includes('MASUKKAN ANGKA') ||
+                    h2Norm.includes('WAJIB DIISI') ||
+                    h2Norm.includes('CONTOH');
+
+                if (h1 && h2 && !isInstructionSub && norm(h1) !== h2Norm) return `${h1} - ${h2}`;
+                return h1 || (!isInstructionSub ? h2 : '') || '';
+            }) : [];
+
+            const dataStartIdx = hasColLabels
+                ? 0
+                : (subHeaderRowIdx >= 0 ? subHeaderRowIdx + 1 : (headerRowIdx >= 0 ? headerRowIdx + 1 : 0));
 
             const parsedRows = [];
-            for (let r = dataStartRow; r < rows.length; r++) {
-                const cArr = rows[r].c || [];
-                const raw = cArr.map(cell => {
-                    if (!cell) return '';
-                    if (cell.f !== undefined && cell.f !== null) return String(cell.f).trim();
-                    if (cell.v !== undefined && cell.v !== null) return String(cell.v).trim();
-                    return '';
-                });
+            for (let r = dataStartIdx; r < matrix.length; r++) {
+                const raw = matrix[r];
+                if (!raw || raw.every(v => !v)) continue;
 
-                if (raw.every(v => v === '')) continue;
+                // Lewati baris keterangan KKM / Bobot / Nilai Maksimal / Petunjuk pengisian
+                const rowText = norm(raw.slice(0, 8).join(' '));
+                if (
+                    rowText.includes('KKM') ||
+                    rowText.includes('NILAI MAKSIMAL') ||
+                    rowText.includes('BOBOT NILAI') ||
+                    rowText.includes('ISI DENGAN ANGKA') ||
+                    rowText.includes('ANTARA 1')
+                ) {
+                    continue;
+                }
 
                 const map = {};
-                finalHeaders.forEach((h, idx) => {
-                    if (h) map[norm(h)] = raw[idx] || '';
+                raw.forEach((val, idx) => {
+                    const key = combinedHeaders[idx] || `COL_${idx}`;
+                    if (!(key in map)) {
+                        map[key] = val;
+                    }
                 });
 
                 parsedRows.push({
                     raw,
-                    map,
-                    headers: finalHeaders,
-                    subHeaders
+                    headers: combinedHeaders,
+                    map
                 });
             }
 
-            return parsedRows;
+            return {
+                headers: combinedHeaders,
+                rows: parsedRows
+            };
         }
 
         async function fetchSheetData(spreadsheetId, sheetName) {
-            const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
-            const res = await fetch(url);
-            if (!res.ok) {
-                throw new Error(`HTTP ${res.status} saat mengakses tab ${sheetName}`);
+            const encodedSheet = encodeURIComponent(sheetName);
+            const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:json&sheet=${encodedSheet}&t=${Date.now()}`;
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`Gagal menghubungi Google Sheets (${sheetName}): HTTP ${response.status}`);
             }
-            const text = await res.text();
+            const text = await response.text();
             return parseGvizResponse(text);
         }
 
-        function getColValue(rowObj, candidateKeys, fallbackIndex = -1) {
-            if (!rowObj) return '';
-            const keys = Array.isArray(candidateKeys) ? candidateKeys : [candidateKeys];
+        function getColValue(row, keys, fallbackIdx = -1) {
+            if (!row) return '';
+            const keyList = Array.isArray(keys) ? keys : [keys];
+            const normalizedTargets = keyList.map(k => norm(k)).filter(Boolean);
 
-            for (const key of keys) {
-                const target = norm(key);
-                if (!target) continue;
-                if (rowObj.map && rowObj.map[target] !== undefined && rowObj.map[target] !== '') {
-                    return rowObj.map[target];
-                }
-            }
-
-            if (rowObj.headers) {
-                for (const key of keys) {
-                    const target = norm(key);
-                    if (!target) continue;
-                    const idx = rowObj.headers.findIndex(h => {
-                        const nh = norm(h);
-                        return nh === target || nh.includes(target);
-                    });
-                    if (idx !== -1 && rowObj.raw[idx] !== undefined && rowObj.raw[idx] !== '') {
-                        return rowObj.raw[idx];
+            if (row.headers && row.raw) {
+                for (let i = 0; i < row.headers.length; i++) {
+                    const hNorm = norm(row.headers[i]);
+                    if (!hNorm) continue;
+                    if (normalizedTargets.some(t => hNorm === t || hNorm.endsWith(` ${t}`) || hNorm.includes(t))) {
+                        const val = row.raw[i];
+                        if (val !== undefined && val !== null && String(val).trim() !== '') {
+                            return String(val).trim();
+                        }
                     }
                 }
             }
 
-            if (fallbackIndex >= 0 && rowObj.raw && rowObj.raw[fallbackIndex] !== undefined) {
-                return rowObj.raw[fallbackIndex];
-            }
-            return '';
-        }
-
-        function getParentSubColumnValue(rowObj, groupKeys, subKeys, fallbackIndex = -1) {
-            if (!rowObj) return '';
-            const headers = rowObj.headers || [];
-            const subHeaders = rowObj.subHeaders || [];
-            const raw = rowObj.raw || [];
-            const normGroups = groupKeys.map(g => norm(g));
-            const normSubs = subKeys.map(s => norm(s));
-
-            let inTargetGroup = false;
-            for (let i = 0; i < Math.max(headers.length, raw.length); i++) {
-                const h = norm(headers[i] || '');
-                const sub = norm(subHeaders[i] || '');
-
-                if (normGroups.some(g => h.includes(g))) {
-                    inTargetGroup = true;
-                } else if (h && !h.includes('AYAH') && !h.includes('WALI') && !h.includes('IBU') && (h.includes('TANGGAL') || h.includes('ALAMAT') || h.includes('KABUPATEN'))) {
-                    inTargetGroup = false;
-                } else if (normGroups.some(g => g.includes('AYAH')) && h.includes('IBU')) {
-                    inTargetGroup = false;
-                }
-
-                if (inTargetGroup) {
-                    const isSubMatch = normSubs.some(s => sub === s || h.endsWith(` ${s}`) || h.includes(s));
-                    if (isSubMatch && raw[i] !== undefined && raw[i] !== '') {
-                        return raw[i];
+            if (row.map) {
+                for (const [k, v] of Object.entries(row.map)) {
+                    const kNorm = norm(k);
+                    if (normalizedTargets.some(t => kNorm === t || kNorm.includes(t))) {
+                        if (v !== undefined && v !== null && String(v).trim() !== '') {
+                            return String(v).trim();
+                        }
                     }
                 }
             }
 
-            if (fallbackIndex >= 0 && raw[fallbackIndex] !== undefined) {
-                return raw[fallbackIndex];
+            if (fallbackIdx >= 0 && row.raw && row.raw[fallbackIdx] !== undefined && row.raw[fallbackIdx] !== null) {
+                return String(row.raw[fallbackIdx]).trim();
             }
             return '';
         }
 
-        function convertDriveImageUrl(url) {
-            if (!url) return '';
-            const trimmed = String(url).trim();
-            const match = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-            if (match && match[1]) {
-                return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w400`;
+        function isYearMatch(rowYearVal, selectedYearVal) {
+            const rYear = norm(rowYearVal);
+            const sYear = norm(selectedYearVal);
+            if (!sYear || !rYear) return true;
+            if (rYear === sYear) return true;
+            if (rYear.includes(sYear) || sYear.includes(rYear)) return true;
+            const rTokens = rYear.split(/\s+/).filter(Boolean);
+            const sTokens = sYear.split(/\s+/).filter(Boolean);
+            return rTokens.some(rt => sTokens.includes(rt));
+        }
+
+        function findGradeRowForStudent(rows, tabName, studentNameNorm, selectedTahun) {
+            if (!Array.isArray(rows) || rows.length === 0 || !studentNameNorm) return null;
+            const defaultNameIdx = tabName === 'JLD2-5' ? 4 : 2;
+            const defaultYearIdx = tabName === 'JLD2-5' ? 6 : 4;
+
+            const compactTarget = studentNameNorm.replace(/\s+/g, '');
+
+            const isSameStudentName = (candidateVal) => {
+                const candNorm = norm(candidateVal);
+                if (!candNorm) return false;
+                if (candNorm === studentNameNorm) return true;
+                const candCompact = candNorm.replace(/\s+/g, '');
+                if (compactTarget && candCompact === compactTarget) return true;
+                return false;
+            };
+
+            const nameMatches = rows.filter(r => {
+                const primaryName = getColValue(r, ['NAMA SANTRI', 'NAMA', 'USERNAME'], defaultNameIdx);
+                if (isSameStudentName(primaryName)) return true;
+                return (r.raw || []).some(cellVal => isSameStudentName(cellVal));
+            });
+
+            if (nameMatches.length === 0) return null;
+
+            if (selectedTahun) {
+                const yearAndNameMatch = nameMatches.find(r => {
+                    const rYear = getColValue(r, ['TAHUN PELAJARAN', 'TAHUN AJARAN', 'TAHUN'], defaultYearIdx);
+                    return isYearMatch(rYear, selectedTahun);
+                });
+                if (yearAndNameMatch) return yearAndNameMatch;
             }
-            return trimmed;
+
+            return nameMatches[nameMatches.length - 1];
+        }
+
+        function getParentSubColumnValue(row, groupKeys, subKeys, fallbackIdx = -1) {
+            if (!row || !row.headers || !row.raw) {
+                return getColValue(row, subKeys, fallbackIdx);
+            }
+            const groupNorms = (Array.isArray(groupKeys) ? groupKeys : [groupKeys]).map(g => norm(g)).filter(Boolean);
+            const subNorms = (Array.isArray(subKeys) ? subKeys : [subKeys]).map(s => norm(s)).filter(Boolean);
+
+            for (let i = 0; i < row.headers.length; i++) {
+                const hNorm = norm(row.headers[i]);
+                if (!hNorm) continue;
+                const matchGroup = groupNorms.length === 0 || groupNorms.some(g => hNorm.includes(g));
+                const matchSub = subNorms.some(s => hNorm.includes(s));
+                if (matchGroup && matchSub) {
+                    const val = row.raw[i];
+                    if (val !== undefined && val !== null && String(val).trim() !== '') {
+                        return String(val).trim();
+                    }
+                }
+            }
+
+            return getColValue(row, subKeys, fallbackIdx);
         }
 
         function evaluatePredicate(scoreVal) {
-            const str = String(scoreVal || '').trim();
-            if (!str) return { isNumeric: false, num: 0, label: '-' };
-            const num = parseFloat(str.replace(',', '.'));
-            if (!isNaN(num) && /^-?\d+(\.\d+)?$/.test(str.replace(',', '.'))) {
-                let label = 'Cukup';
-                if (num >= 90) label = 'Mumtaz / Sangat Baik';
-                else if (num >= 80) label = 'Jayyid Jiddan / Baik';
-                else if (num >= 70) label = 'Jayyid / Cukup';
-                else label = 'Perlu Bimbingan';
-                return { isNumeric: true, num, label };
+            const rawStr = String(scoreVal ?? '').trim();
+            if (!rawStr || rawStr === '-') {
+                return { isNumeric: false, num: NaN };
             }
-            return { isNumeric: false, num: 0, label: str };
+            const cleaned = rawStr.replace(',', '.');
+            if (/^-?\d+(\.\d+)?$/.test(cleaned)) {
+                const num = parseFloat(cleaned);
+                if (!Number.isNaN(num)) {
+                    return { isNumeric: true, num };
+                }
+            }
+            return { isNumeric: false, num: NaN };
         }
 
-        function resolveGradeSheetTab(tingkatStr) {
-            const t = norm(tingkatStr);
-            if (t.includes('TAHFIDZ') || t.includes('TAHAP')) return 'TAHFIDZ';
-            if (t.includes('QUR AN') || t.includes('QURAN') || t.includes('ALQ')) return 'ALQ1-3';
-            if (t.includes('JILID 2') || t.includes('JILID 3') || t.includes('JILID 4') || t.includes('JILID 5') ||
-                t.includes('JLD 2') || t.includes('JLD 3') || t.includes('JLD 4') || t.includes('JLD 5')) {
-                return 'JLD2-5';
+        function convertDriveImageUrl(url) {
+            const clean = String(url || '').trim();
+            if (!clean) return '';
+            const matchFile = clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (matchFile && matchFile[1]) {
+                return `https://drive.google.com/uc?export=view&id=${matchFile[1]}`;
             }
-            return 'PAUD-JLD1';
+            const matchId = clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (matchId && matchId[1] && clean.includes('drive.google.com')) {
+                return `https://drive.google.com/uc?export=view&id=${matchId[1]}`;
+            }
+            return clean;
         }
 
-        // ===================================================================
-        // 4. DROPDOWN LOGIN & AUTENTIKASI
-        // ===================================================================
         function showLoginAlert(message, type = 'error') {
-            const el = document.getElementById('login-alert');
-            el.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-            if (type === 'error') {
-                el.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+            const alertEl = document.getElementById('login-alert');
+            if (!alertEl) return;
+            alertEl.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+            if (type === 'success') {
+                alertEl.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
             } else {
-                el.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                alertEl.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
             }
-            el.innerHTML = message;
+            alertEl.textContent = message;
         }
 
-        async function populateStudentDropdown(forceReload = false) {
+        function hideLoginAlert() {
+            const alertEl = document.getElementById('login-alert');
+            if (alertEl) {
+                alertEl.classList.add('hidden');
+                alertEl.textContent = '';
+            }
+        }
+
+        async function populateStudentDropdown(isManualReload = false) {
             const selectEl = document.getElementById('username');
             const helperEl = document.getElementById('student-list-helper');
             const iconEl = document.getElementById('reload-students-icon');
+            if (!selectEl) return;
 
             if (iconEl) iconEl.classList.add('fa-spin');
+            selectEl.disabled = true;
             selectEl.innerHTML = '<option value="">Memuat daftar nama santri...</option>';
 
             try {
-                if (forceReload || cachedLoginRows.length === 0) {
-                    cachedLoginRows = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Login');
-                }
+                const parsed = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Login');
+                cachedLoginRows = parsed.rows || [];
 
-                const uniqueNames = [];
+                const names = [];
                 const seen = new Set();
-
                 cachedLoginRows.forEach(r => {
-                    const name = (getColValue(r, ['USERNAME', 'NAMA SANTRI'], 0) || '').trim();
-                    const status = norm(getColValue(r, ['STATUS'], 4));
-                    if (!name || norm(name) === 'USERNAME') return;
-                    if (status && status !== 'AKTIF') return;
-
-                    const key = norm(name);
-                    if (!seen.has(key)) {
+                    const uname = getColValue(r, ['USERNAME', 'NAMA SANTRI'], 0);
+                    const key = norm(uname);
+                    if (uname && key && !seen.has(key)) {
                         seen.add(key);
-                        uniqueNames.push(name);
+                        names.push(uname);
                     }
                 });
 
-                uniqueNames.sort((a, b) => a.localeCompare(b, 'id'));
+                names.sort((a, b) => a.localeCompare(b, 'id'));
 
-                if (uniqueNames.length === 0) {
-                    selectEl.innerHTML = '<option value="">Tidak ada nama santri ditemukan</option>';
-                    if (helperEl) helperEl.textContent = 'Pastikan Google Sheets diatur ke Siapa saja yang memiliki link (Viewer).';
-                } else {
-                    selectEl.innerHTML = '<option value="">-- Pilih Nama Santri --</option>' +
-                        uniqueNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-                    if (helperEl) helperEl.textContent = `${uniqueNames.length} santri aktif tersedia.`;
+                selectEl.innerHTML = '<option value="">-- Pilih Nama Santri --</option>';
+                names.forEach(name => {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name;
+                    selectEl.appendChild(opt);
+                });
+
+                if (helperEl) {
+                    helperEl.textContent = `${names.length} nama santri dimuat dari tab Login.`;
+                }
+                if (isManualReload) {
+                    hideLoginAlert();
                 }
             } catch (err) {
-                console.error('Gagal memuat daftar santri:', err);
-                selectEl.innerHTML = '<option value="">Gagal memuat daftar santri (klik Muat ulang)</option>';
-                if (helperEl) helperEl.textContent = 'Periksa koneksi internet atau akses berbagi Google Sheets.';
+                console.error(err);
+                selectEl.innerHTML = '<option value="">Gagal memuat daftar santri</option>';
+                if (helperEl) {
+                    helperEl.textContent = 'Periksa akses publik Google Sheets tab Login lalu klik Muat ulang.';
+                }
+                if (isManualReload) {
+                    showLoginAlert('Gagal memuat daftar nama santri dari Google Sheets. Pastikan spreadsheet diatur publik (Viewer).');
+                }
             } finally {
-                if (iconEl) setTimeout(() => iconEl.classList.remove('fa-spin'), 300);
+                selectEl.disabled = false;
+                if (iconEl) iconEl.classList.remove('fa-spin');
             }
         }
 
-        document.getElementById('toggle-password').addEventListener('click', () => {
-            const pwdInput = document.getElementById('password');
-            const icon = document.querySelector('#toggle-password i');
-            if (pwdInput.type === 'password') {
-                pwdInput.type = 'text';
-                icon.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                pwdInput.type = 'password';
-                icon.classList.replace('fa-eye-slash', 'fa-eye');
+        function resolveGradeTabName(tingkatStr) {
+            const t = norm(tingkatStr);
+            if (t.includes('TAHFIDZ') || t.includes('TAHAP')) return 'TAHFIDZ';
+            if (
+                t.includes('AL QUR AN') ||
+                t.includes('ALQUR AN') ||
+                t.includes('AL QURAN') ||
+                t.includes('ALQURAN') ||
+                t.includes('QUR AN') ||
+                t.includes('QURAN') ||
+                /^ALQ\s*[1-3]$/.test(t)
+            ) return 'ALQ1-3';
+            if (t.includes('JILID 1') || t.includes('JLD 1') || t.includes('PAUD')) return 'PAUD-JLD1';
+            if (t.includes('JILID') || t.includes('JLD')) return 'JLD2-5';
+            return 'PAUD-JLD1';
+        }
+
+        function populateRaportDropdowns(tingkatList, selectedTingkat, tahunList, selectedTahun) {
+            const tingkatSelect = document.getElementById('rep-tingkat-select');
+            const tahunSelect = document.getElementById('rep-tahun-select');
+
+            if (tingkatSelect) {
+                const mergedTingkat = Array.from(new Set([...tingkatList, ...(selectedTingkat ? [selectedTingkat] : [])]));
+                tingkatSelect.innerHTML = '';
+                mergedTingkat.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t;
+                    opt.textContent = t;
+                    tingkatSelect.appendChild(opt);
+                });
+                if (selectedTingkat) {
+                    tingkatSelect.value = selectedTingkat;
+                }
             }
-        });
 
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const usernameVal = document.getElementById('username').value.trim();
-            const passwordVal = document.getElementById('password').value.trim();
-            const remember = document.getElementById('remember-session').checked;
-            const btnLogin = document.getElementById('btn-login');
+            if (tahunSelect) {
+                const mergedTahun = Array.from(new Set([...tahunList, ...(selectedTahun ? [String(selectedTahun)] : [])]));
+                tahunSelect.innerHTML = '';
+                mergedTahun.forEach(yr => {
+                    const opt = document.createElement('option');
+                    opt.value = yr;
+                    opt.textContent = yr;
+                    tahunSelect.appendChild(opt);
+                });
+                if (selectedTahun) {
+                    tahunSelect.value = String(selectedTahun);
+                }
+            }
+        }
 
-            if (!usernameVal || !passwordVal) {
-                showLoginAlert('Silakan pilih nama santri dan masukkan kata sandi.');
+        async function openDashboard(session) {
+            isDemoMode = false;
+            document.getElementById('demo-indicator').classList.add('hidden');
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            document.getElementById('dashboard-loader').classList.remove('hidden');
+            document.getElementById('dashboard-content').classList.add('hidden');
+
+            const studentNameNorm = norm(session.username);
+            document.getElementById('nav-santri-subtitle').textContent = `${session.username} • ${session.tingkat || 'Santri'}`;
+
+            try {
+                const [indukData, absenData, ortuData, ttdData] = await Promise.all([
+                    fetchSheetData(SPREADSHEET_INDUK_ID, 'Buku Induk').catch(() => ({ rows: [] })),
+                    fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Absensi').catch(() => ({ rows: [] })),
+                    fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Nasihat Ortu').catch(() => ({ rows: [] })),
+                    fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'TTD Guru').catch(() => ({ rows: [] }))
+                ]);
+
+                const indukRow = (indukData.rows || []).find(r => {
+                    const rName = norm(getColValue(r, ['NAMA SANTRI'], 3));
+                    const rNis = norm(getColValue(r, ['NO. INDUK', 'NO INDUK'], 0));
+                    return (studentNameNorm && rName === studentNameNorm) || (session.nis && rNis === norm(session.nis));
+                }) || null;
+
+                const defaultTingkat = getColValue(indukRow, ['TINGKAT'], 7) || session.tingkat || 'JILID 1';
+                const defaultTahun = getColValue(indukRow, ['TAHUN'], 8) || session.tahun || '2025';
+
+                const tingkatSet = new Set(DEFAULT_TINGKAT_OPTIONS);
+                (indukData.rows || []).forEach(r => {
+                    const tVal = getColValue(r, ['TINGKAT'], 7);
+                    if (tVal) tingkatSet.add(tVal.trim());
+                });
+                if (session.tingkat) tingkatSet.add(session.tingkat.trim());
+
+                populateRaportDropdowns(
+                    Array.from(tingkatSet),
+                    defaultTingkat,
+                    DEFAULT_TAHUN_OPTIONS,
+                    defaultTahun
+                );
+
+                renderBiodataSection(session, indukRow);
+                const absenSummary = renderAbsensiSection(absenData.rows || [], studentNameNorm, defaultTahun);
+
+                const ortuRow = (ortuData.rows || []).find(r => {
+                    const rName = norm(getColValue(r, ['NAMA SANTRI'], 2));
+                    return studentNameNorm && rName === studentNameNorm;
+                }) || null;
+
+                const gradeTabName = resolveGradeTabName(defaultTingkat);
+                const gradeData = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, gradeTabName).catch(() => ({ rows: [] }));
+                const allGradeRows = gradeData.rows || [];
+
+                const gradeRow = findGradeRowForStudent(allGradeRows, gradeTabName, studentNameNorm, defaultTahun);
+
+                activeStudentBundle = {
+                    isDemo: false,
+                    session: { ...session, tingkat: defaultTingkat, tahun: defaultTahun },
+                    indukRow,
+                    ortuRow,
+                    ttdRows: ttdData.rows || [],
+                    absenRows: absenData.rows || [],
+                    absenSummary
+                };
+
+                renderRaportLive(
+                    activeStudentBundle.session,
+                    gradeTabName,
+                    gradeRow,
+                    ortuRow,
+                    indukRow,
+                    absenSummary,
+                    ttdData.rows || [],
+                    false,
+                    allGradeRows
+                );
+
+                switchTab('biodata');
+            } catch (err) {
+                console.error(err);
+                showLoginAlert('Terjadi kesalahan saat memuat data santri dari Google Sheets.');
+            } finally {
+                document.getElementById('dashboard-loader').classList.add('hidden');
+                document.getElementById('dashboard-content').classList.remove('hidden');
+            }
+        }
+
+        async function handleRaportFilterChange() {
+            const tingkatSelect = document.getElementById('rep-tingkat-select');
+            const tahunSelect = document.getElementById('rep-tahun-select');
+            const selectedTingkat = tingkatSelect ? tingkatSelect.value : '';
+            const selectedTahun = tahunSelect ? tahunSelect.value : '';
+
+            if (!activeStudentBundle) return;
+
+            if (activeStudentBundle.isDemo) {
+                document.getElementById('rep-tingkat-print').textContent = selectedTingkat;
+                document.getElementById('rep-tahun-print').textContent = selectedTahun;
+                document.getElementById('absen-tahun-badge').textContent = `Tahun: ${selectedTahun}`;
                 return;
             }
 
-            btnLogin.disabled = true;
-            btnLogin.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Memeriksa Akun...</span>';
+            const { session, indukRow, ortuRow, ttdRows, absenRows } = activeStudentBundle;
+            const studentNameNorm = norm(session.username);
+            const absenSummary = renderAbsensiSection(absenRows || [], studentNameNorm, selectedTahun);
+            const gradeTabName = resolveGradeTabName(selectedTingkat);
 
             try {
-                if (cachedLoginRows.length === 0) {
-                    cachedLoginRows = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Login');
-                }
+                const gradeData = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, gradeTabName).catch(() => ({ rows: [] }));
+                const allGradeRows = gradeData.rows || [];
+                const gradeRow = findGradeRowForStudent(allGradeRows, gradeTabName, studentNameNorm, selectedTahun);
 
-                const targetNorm = norm(usernameVal);
-                const matchedRow = cachedLoginRows.find(r => {
-                    const rowUser = norm(getColValue(r, ['USERNAME', 'NAMA SANTRI'], 0));
-                    const rowPass = (getColValue(r, ['PASSWORD'], 1) || '').trim();
-                    return rowUser === targetNorm && rowPass === passwordVal;
-                });
+                const updatedSession = { ...session, tingkat: selectedTingkat, tahun: selectedTahun };
+                activeStudentBundle.session = updatedSession;
+                activeStudentBundle.absenSummary = absenSummary;
 
-                if (!matchedRow) {
-                    showLoginAlert('<strong>Login gagal.</strong> Kata sandi tidak cocok untuk santri yang dipilih.');
-                    return;
-                }
-
-                const statusStr = norm(getColValue(matchedRow, ['STATUS'], 4));
-                if (statusStr && statusStr !== 'AKTIF') {
-                    showLoginAlert(`Status akun santri tercatat <strong>${escapeHtml(statusStr)}</strong>. Hubungi pengurus TPQ.`);
-                    return;
-                }
-
-                const sessionData = {
-                    username: getColValue(matchedRow, ['USERNAME', 'NAMA SANTRI'], 0) || usernameVal,
-                    nis: getColValue(matchedRow, ['NO. INDUK', 'NO INDUK', 'NIS'], 3),
-                    status: getColValue(matchedRow, ['STATUS'], 4) || 'AKTIF',
-                    tingkat: getColValue(matchedRow, ['TINGKAT'], 5),
-                    tahun: getColValue(matchedRow, ['TAHUN'], 6) || String(new Date().getFullYear()),
-                    isDemo: false
-                };
-
-                currentSession = sessionData;
-                isDemoMode = false;
-
-                if (remember) {
-                    sessionStorage.setItem('tpq_al_ikhlas_session', JSON.stringify(sessionData));
-                } else {
-                    sessionStorage.removeItem('tpq_al_ikhlas_session');
-                }
-
-                document.getElementById('login-alert').classList.add('hidden');
-                await openDashboard(sessionData);
+                renderRaportLive(
+                    updatedSession,
+                    gradeTabName,
+                    gradeRow,
+                    ortuRow,
+                    indukRow,
+                    absenSummary,
+                    ttdRows,
+                    true,
+                    allGradeRows
+                );
             } catch (err) {
                 console.error(err);
-                showLoginAlert('Terjadi kesalahan saat menghubungkan ke Google Sheets. Coba beberapa saat lagi.');
-            } finally {
-                btnLogin.disabled = false;
-                btnLogin.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Masuk & Lihat Raport</span>';
             }
-        });
+        }
+
+        async function refreshCurrentStudentData() {
+            const icon = document.getElementById('refresh-icon');
+            if (icon) icon.classList.add('fa-spin');
+            try {
+                if (activeStudentBundle && !activeStudentBundle.isDemo && activeStudentBundle.session) {
+                    await openDashboard(activeStudentBundle.session);
+                }
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+            }
+        }
 
         function logout() {
             currentSession = null;
@@ -1334,156 +1258,191 @@
             isDemoMode = false;
             sessionStorage.removeItem('tpq_al_ikhlas_session');
             document.getElementById('password').value = '';
+            hideLoginAlert();
             document.getElementById('dashboard-view').classList.add('hidden');
             document.getElementById('login-view').classList.remove('hidden');
-            switchTab('biodata');
+            populateStudentDropdown(false);
         }
 
-        // ===================================================================
-        // 5. MEMUAT SELURUH DATA SANTRI SETELAH LOGIN BERHASIL
-        // ===================================================================
-        async function openDashboard(session) {
-            document.getElementById('login-view').classList.add('hidden');
-            document.getElementById('dashboard-view').classList.remove('hidden');
-            document.getElementById('dashboard-loader').classList.remove('hidden');
-            document.getElementById('dashboard-content').classList.add('hidden');
+        document.getElementById('toggle-password')?.addEventListener('click', function () {
+            const pwInput = document.getElementById('password');
+            const icon = this.querySelector('i');
+            if (!pwInput) return;
+            if (pwInput.type === 'password') {
+                pwInput.type = 'text';
+                if (icon) {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                }
+            } else {
+                pwInput.type = 'password';
+                if (icon) {
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            }
+        });
 
-            const demoBadge = document.getElementById('demo-indicator');
-            if (session.isDemo) {
-                demoBadge.classList.remove('hidden');
-                renderDemoDashboard(DEMO_STUDENTS.paud);
-                document.getElementById('dashboard-loader').classList.add('hidden');
-                document.getElementById('dashboard-content').classList.remove('hidden');
+        document.getElementById('login-form')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            hideLoginAlert();
+
+            const usernameVal = document.getElementById('username').value.trim();
+            const passwordVal = document.getElementById('password').value.trim();
+            const rememberVal = document.getElementById('remember-session').checked;
+            const btnLogin = document.getElementById('btn-login');
+
+            if (!usernameVal) {
+                showLoginAlert('Silakan pilih nama santri terlebih dahulu.');
                 return;
             }
-            demoBadge.classList.add('hidden');
+            if (!passwordVal) {
+                showLoginAlert('Silakan masukkan kata sandi santri.');
+                return;
+            }
 
-            const studentNameNorm = norm(session.username);
-            document.getElementById('nav-santri-subtitle').textContent = `${session.username} • ${session.tingkat || 'Santri'}`;
+            if (btnLogin) {
+                btnLogin.disabled = true;
+                btnLogin.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Memeriksa Akun...</span>';
+            }
 
             try {
-                const [indukRows, absenRows, ortuRows, ttdRows] = await Promise.all([
-                    fetchSheetData(SPREADSHEET_INDUK_ID, 'Buku Induk').catch(() => []),
-                    fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Absensi').catch(() => []),
-                    fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Nasihat ORTU').catch(() => []),
-                    fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'TTD').catch(() => [])
-                ]);
+                if (!cachedLoginRows || cachedLoginRows.length === 0) {
+                    const parsedLogin = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Login');
+                    cachedLoginRows = parsedLogin.rows || [];
+                }
 
-                const indukMatch = indukRows.find(r => {
-                    const n1 = norm(getColValue(r, ['NAMA SANTRI'], 3));
-                    const nisRow = norm(getColValue(r, ['NO. INDUK', 'NO INDUK'], 0));
-                    return (n1 && n1 === studentNameNorm) || (session.nis && nisRow && nisRow === norm(session.nis));
-                }) || null;
+                const matchedRow = cachedLoginRows.find(r => {
+                    const u = getColValue(r, ['USERNAME', 'NAMA SANTRI'], 0);
+                    const p = getColValue(r, ['PASSWORD', 'KATA SANDI'], 1);
+                    return norm(u) === norm(usernameVal) && String(p).trim() === passwordVal;
+                });
 
-                const defaultTingkat = getColValue(indukMatch, ['TINGKAT'], 7) || session.tingkat || 'PAUD';
-                const defaultTahun = getColValue(indukMatch, ['TAHUN'], 8) || session.tahun || '2025';
+                if (!matchedRow) {
+                    showLoginAlert('Nama santri atau kata sandi tidak cocok. Silakan periksa kembali.');
+                    return;
+                }
 
-                document.getElementById('nav-santri-subtitle').textContent = `${session.username} • ${defaultTingkat}`;
-
-                const targetGradeTab = resolveGradeSheetTab(defaultTingkat);
-                const gradeRows = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, targetGradeTab).catch(() => []);
-
-                const { tingkatList, tahunList } = collectAvailableTingkatAndTahun(
-                    [gradeRows],
-                    indukRows,
-                    cachedLoginRows,
-                    indukMatch,
-                    null
-                );
-                populateRaportDropdowns(tingkatList, defaultTingkat, tahunList, defaultTahun);
-
-                const gradeMatch = findMatchingGradeRow(gradeRows, targetGradeTab, studentNameNorm, defaultTingkat, defaultTahun);
-                const matchingOrtu = ortuRows.filter(r => norm(getColValue(r, ['NAMA SANTRI'], 2)) === studentNameNorm);
-                const ortuMatch = matchingOrtu.length > 0 ? matchingOrtu[matchingOrtu.length - 1] : null;
-
-                const absenSummary = renderAbsensiSection(absenRows, studentNameNorm, defaultTahun);
-                renderBiodataSection(session, indukMatch);
-
-                activeStudentBundle = {
-                    isDemo: false,
-                    session: { ...session, tingkat: defaultTingkat, tahun: defaultTahun },
-                    studentNameNorm,
-                    indukMatch,
-                    ortuRows,
-                    absenSummary,
-                    ttdRows,
-                    gradeSheetCache: { [targetGradeTab]: gradeRows }
+                const sessionObj = {
+                    username: getColValue(matchedRow, ['USERNAME', 'NAMA SANTRI'], 0) || usernameVal,
+                    nis: getColValue(matchedRow, ['NO. INDUK', 'NO INDUK', 'NIS'], 2) || '',
+                    tingkat: getColValue(matchedRow, ['TINGKAT', 'JILID'], 3) || '',
+                    tahun: getColValue(matchedRow, ['TAHUN'], 4) || '',
+                    status: getColValue(matchedRow, ['STATUS'], 5) || 'AKTIF'
                 };
 
-                renderRaportLive(
-                    { ...session, tingkat: defaultTingkat, tahun: defaultTahun },
-                    targetGradeTab,
-                    gradeMatch,
-                    ortuMatch,
-                    indukMatch,
-                    absenSummary,
-                    ttdRows,
-                    false,
-                    gradeRows
-                );
+                currentSession = sessionObj;
+                if (rememberVal) {
+                    sessionStorage.setItem('tpq_al_ikhlas_session', JSON.stringify(sessionObj));
+                } else {
+                    sessionStorage.removeItem('tpq_al_ikhlas_session');
+                }
 
+                await openDashboard(sessionObj);
             } catch (err) {
-                console.error('Error saat memuat dashboard:', err);
+                console.error(err);
+                showLoginAlert('Gagal memverifikasi login. Pastikan koneksi internet dan akses Google Sheets aktif.');
             } finally {
-                document.getElementById('dashboard-loader').classList.add('hidden');
-                document.getElementById('dashboard-content').classList.remove('hidden');
+                if (btnLogin) {
+                    btnLogin.disabled = false;
+                    btnLogin.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span>Masuk & Lihat Raport</span>';
+                }
             }
-        }
-
-        async function refreshCurrentStudentData() {
-            if (!currentSession) return;
-            const icon = document.getElementById('refresh-icon');
-            icon.classList.add('fa-spin');
-            await openDashboard(currentSession);
-            setTimeout(() => icon.classList.remove('fa-spin'), 400);
-        }
+        });
 
         // ===================================================================
         // 7. RENDER RAPORT NILAI (LIVE GOOGLE SHEETS)
         // ===================================================================
+        function isSubjectLabelNoise(labelStr, fallback) {
+            const clean = String(labelStr || '').trim();
+            if (!clean) return true;
+            const upper = clean.toUpperCase();
+            const normalized = norm(clean);
+            if (/^\d+([.,]\d+)?%?$/.test(upper)) return true;
+            if (
+                upper.includes('MATERI POKOK') ||
+                upper.includes('MATERI PENUNJANG') ||
+                upper.includes('MATERI LOKAL') ||
+                upper.includes('AKHLAQ KESEHARIAN') ||
+                upper.includes('EVALUASI HASIL') ||
+                upper.includes('TPQ AL IKHLAS') ||
+                upper.includes('NILAI MAKSIMAL') ||
+                upper.includes('KKM') ||
+                normalized.includes('MATERI POKOK') ||
+                normalized.includes('AL QUR AN') ||
+                normalized.includes('ALQUR AN') ||
+                normalized.includes('ISI DENGAN ANGKA') ||
+                normalized.includes('ANTARA 1') ||
+                normalized.includes('MASUKKAN ANGKA') ||
+                normalized.includes('PETUNJUK')
+            ) {
+                return true;
+            }
+            return false;
+        }
+
+        function resolveSubjectLabel(headerStr, fallback) {
+            if (!headerStr) return fallback;
+            const parts = String(headerStr).split(/\s*[-–—]\s*/);
+            for (let i = parts.length - 1; i >= 0; i--) {
+                const candidate = parts[i].trim();
+                if (candidate && !isSubjectLabelNoise(candidate, fallback)) {
+                    return candidate;
+                }
+            }
+            return fallback;
+        }
+
         function buildGradeSections(tabName, gradeRow) {
             if (!gradeRow) return [];
             const raw = gradeRow.raw || [];
             const headers = gradeRow.headers || [];
+
+            // Helper mengambil nilai kolom berdasarkan nama header terlebih dahulu agar tidak tertukar dengan kolom persen/maksimal
+            const valByHeader = (keys, fallbackIdx) => {
+                const v = getColValue(gradeRow, keys, -1);
+                if (v !== '') return v;
+                return (fallbackIdx >= 0 && raw[fallbackIdx] !== undefined && raw[fallbackIdx] !== '') ? raw[fallbackIdx] : '-';
+            };
 
             if (tabName === 'PAUD-JLD1') {
                 return [
                     {
                         title: 'A. MATERI POKOK (TILAWAH)',
                         items: [
-                            { key: 'POKOK_KELANCARAN', label: cleanHeaderName(headers[5], 'Kelancaran'), score: raw[5] || '-' },
-                            { key: 'POKOK_FASHOHAH', label: cleanHeaderName(headers[6], 'Fashohah'), score: raw[6] || '-' },
-                            { key: 'POKOK_TAJWID', label: cleanHeaderName(headers[7], 'Tajwid'), score: raw[7] || '-' },
-                            { key: 'POKOK_SUARA', label: cleanHeaderName(headers[8], 'Suara dan Lagu'), score: raw[8] || '-' }
+                            { key: 'POKOK_KELANCARAN', label: resolveSubjectLabel(headers[5], 'Kelancaran'), score: valByHeader(['KELANCARAN'], 5) },
+                            { key: 'POKOK_FASHOHAH', label: resolveSubjectLabel(headers[6], 'Fashohah'), score: valByHeader(['FASHOHAH'], 6) },
+                            { key: 'POKOK_TAJWID', label: resolveSubjectLabel(headers[7], 'Tajwid'), score: valByHeader(['TAJWID'], 7) },
+                            { key: 'POKOK_SUARA', label: resolveSubjectLabel(headers[8], 'Suara dan Lagu'), score: valByHeader(['SUARA DAN LAGU', 'SUARA'], 8) }
                         ]
                     },
                     {
                         title: 'B. MATERI PENUNJANG',
                         items: [
-                            { key: 'PENUNJANG_SURAT', label: cleanHeaderName(headers[9], 'Hafalan Surat-surat Pendek'), score: raw[9] || '-' },
-                            { key: 'PENUNJANG_BACAAN_SHOLAT', label: cleanHeaderName(headers[10], 'Hafalan Bacaan Sholat'), score: raw[10] || '-' },
-                            { key: 'PENUNJANG_PRAKTEK_SHOLAT', label: cleanHeaderName(headers[11], 'Praktek Sholat'), score: raw[11] || '-' },
-                            { key: 'PENUNJANG_DOA', label: cleanHeaderName(headers[12], 'Hafalan Doa Harian'), score: raw[12] || '-' },
-                            { key: 'PENUNJANG_ADAB', label: cleanHeaderName(headers[13], 'Adab-adab Harian'), score: raw[13] || '-' },
-                            { key: 'PENUNJANG_MENULIS', label: cleanHeaderName(headers[14], 'Menulis Huruf Arab'), score: raw[14] || '-' },
-                            { key: 'PENUNJANG_AQIDAH', label: cleanHeaderName(headers[15], 'Aqidah Islamiyah'), score: raw[15] || '-' }
+                            { key: 'PENUNJANG_SURAT', label: resolveSubjectLabel(headers[9], 'Hafalan Surat-surat Pendek'), score: valByHeader(['HAFALAN SURAT', 'SURAT PENDEK'], 9) },
+                            { key: 'PENUNJANG_BACAAN_SHOLAT', label: resolveSubjectLabel(headers[10], 'Hafalan Bacaan Sholat'), score: valByHeader(['BACAAN SHOLAT'], 10) },
+                            { key: 'PENUNJANG_PRAKTEK_SHOLAT', label: resolveSubjectLabel(headers[11], 'Praktek Sholat'), score: valByHeader(['PRAKTEK SHOLAT'], 11) },
+                            { key: 'PENUNJANG_DOA', label: resolveSubjectLabel(headers[12], 'Hafalan Doa Harian'), score: valByHeader(['DOA HARIAN', 'DO A HARIAN'], 12) },
+                            { key: 'PENUNJANG_ADAB', label: resolveSubjectLabel(headers[13], 'Adab-adab Harian'), score: valByHeader(['ADAB HARIAN', 'ADAB ADAB HARIAN'], 13) },
+                            { key: 'PENUNJANG_MENULIS', label: resolveSubjectLabel(headers[14], 'Menulis Huruf Arab'), score: valByHeader(['MENULIS HURUF ARAB', 'MENULIS'], 14) },
+                            { key: 'PENUNJANG_AQIDAH', label: resolveSubjectLabel(headers[15], 'Aqidah Islamiyah'), score: valByHeader(['AQIDAH ISLAMIYAH', 'AQIDAH'], 15) }
                         ]
                     },
                     {
                         title: 'C. MATERI LOKAL',
                         items: [
-                            { key: 'LOKAL_HADITS', label: cleanHeaderName(headers[16], 'Hadits Nabi'), score: raw[16] || '-' },
-                            { key: 'LOKAL_ARAB', label: cleanHeaderName(headers[17], 'Bahasa Arab'), score: raw[17] || '-' }
+                            { key: 'LOKAL_HADITS', label: resolveSubjectLabel(headers[16], 'Hadits Nabi'), score: valByHeader(['HADITS NABI', 'HADITS'], 16) },
+                            { key: 'LOKAL_ARAB', label: resolveSubjectLabel(headers[17], 'Bahasa Arab'), score: valByHeader(['BAHASA ARAB'], 17) }
                         ]
                     },
                     {
                         title: 'D. AKHLAQ KESEHARIAN',
                         items: [
-                            { key: 'AKHLAQ_KEBERSIHAN', label: cleanHeaderName(headers[18], 'Kebersihan dan Kerapian'), score: raw[18] || '-' },
-                            { key: 'AKHLAQ_KEDISIPLINAN', label: cleanHeaderName(headers[19], 'Kedisiplinan'), score: raw[19] || '-' },
-                            { key: 'AKHLAQ_USTADZ', label: cleanHeaderName(headers[20], 'Akhlaq Kepada Ustadz/ah'), score: raw[20] || '-' },
-                            { key: 'AKHLAQ_TEMAN', label: cleanHeaderName(headers[21], 'Akhlaq Kepada Teman'), score: raw[21] || '-' },
-                            { key: 'AKHLAQ_BELAJAR', label: cleanHeaderName(headers[22], 'Akhlaq Ketika Belajar'), score: raw[22] || '-' }
+                            { key: 'AKHLAQ_KEBERSIHAN', label: resolveSubjectLabel(headers[18], 'Kebersihan dan Kerapian'), score: valByHeader(['KEBERSIHAN'], 18) },
+                            { key: 'AKHLAQ_KEDISIPLINAN', label: resolveSubjectLabel(headers[19], 'Kedisiplinan'), score: valByHeader(['KEDISIPLINAN'], 19) },
+                            { key: 'AKHLAQ_USTADZ', label: resolveSubjectLabel(headers[20], 'Akhlaq Kepada Ustadz/ah'), score: valByHeader(['AKHLAQ KEPADA USTADZ'], 20) },
+                            { key: 'AKHLAQ_TEMAN', label: resolveSubjectLabel(headers[21], 'Akhlaq Kepada Teman'), score: valByHeader(['AKHLAQ KEPADA TEMAN'], 21) },
+                            { key: 'AKHLAQ_BELAJAR', label: resolveSubjectLabel(headers[22], 'Akhlaq Ketika Belajar'), score: valByHeader(['AKHLAQ KETIKA BELAJAR'], 22) }
                         ]
                     }
                 ];
@@ -1494,74 +1453,88 @@
                     {
                         title: 'A. MATERI POKOK (TILAWAH)',
                         items: [
-                            { key: 'POKOK_KELANCARAN', label: cleanHeaderName(headers[7], 'Kelancaran'), score: raw[7] || '-' },
-                            { key: 'POKOK_FASHOHAH', label: cleanHeaderName(headers[8], 'Fashohah'), score: raw[8] || '-' },
-                            { key: 'POKOK_TAJWID', label: cleanHeaderName(headers[9], 'Tajwid'), score: raw[9] || '-' },
-                            { key: 'POKOK_SUARA', label: cleanHeaderName(headers[10], 'Suara dan Lagu'), score: raw[10] || '-' }
+                            { key: 'POKOK_KELANCARAN', label: resolveSubjectLabel(headers[7], 'Kelancaran'), score: valByHeader(['KELANCARAN'], 7) },
+                            { key: 'POKOK_FASHOHAH', label: resolveSubjectLabel(headers[8], 'Fashohah'), score: valByHeader(['FASHOHAH'], 8) },
+                            { key: 'POKOK_TAJWID', label: resolveSubjectLabel(headers[9], 'Tajwid'), score: valByHeader(['TAJWID'], 9) },
+                            { key: 'POKOK_SUARA', label: resolveSubjectLabel(headers[10], 'Suara dan Lagu'), score: valByHeader(['SUARA DAN LAGU', 'SUARA'], 10) }
                         ]
                     },
                     {
                         title: 'B. MATERI PENUNJANG',
                         items: [
-                            { key: 'PENUNJANG_SURAT', label: cleanHeaderName(headers[11], 'Hafalan Surat-surat Pendek'), score: raw[11] || '-' },
-                            { key: 'PENUNJANG_BACAAN_SHOLAT', label: cleanHeaderName(headers[12], 'Hafalan Bacaan Sholat'), score: raw[12] || '-' },
-                            { key: 'PENUNJANG_DOA', label: cleanHeaderName(headers[13], 'Hafalan Doa Harian'), score: raw[13] || '-' },
-                            { key: 'PENUNJANG_ADAB', label: cleanHeaderName(headers[14], 'Adab-adab Harian'), score: raw[14] || '-' },
-                            { key: 'PENUNJANG_AQIDAH', label: cleanHeaderName(headers[15], 'Aqidah Islamiyah'), score: raw[15] || '-' },
-                            { key: 'PENUNJANG_MENULIS', label: cleanHeaderName(headers[16], 'Menulis Huruf Arab'), score: raw[16] || '-' }
+                            { key: 'PENUNJANG_SURAT', label: resolveSubjectLabel(headers[11], 'Hafalan Surat-surat Pendek'), score: valByHeader(['HAFALAN SURAT', 'SURAT PENDEK'], 11) },
+                            { key: 'PENUNJANG_BACAAN_SHOLAT', label: resolveSubjectLabel(headers[12], 'Hafalan Bacaan Sholat'), score: valByHeader(['BACAAN SHOLAT'], 12) },
+                            { key: 'PENUNJANG_DOA', label: resolveSubjectLabel(headers[13], 'Hafalan Doa Harian'), score: valByHeader(['DOA HARIAN', 'DO A HARIAN'], 13) },
+                            { key: 'PENUNJANG_ADAB', label: resolveSubjectLabel(headers[14], 'Adab-adab Harian'), score: valByHeader(['ADAB HARIAN', 'ADAB ADAB HARIAN'], 14) },
+                            { key: 'PENUNJANG_AQIDAH', label: resolveSubjectLabel(headers[15], 'Aqidah Islamiyah'), score: valByHeader(['AQIDAH ISLAMIYAH', 'AQIDAH'], 15) },
+                            { key: 'PENUNJANG_MENULIS', label: resolveSubjectLabel(headers[16], 'Menulis Huruf Arab'), score: valByHeader(['MENULIS HURUF ARAB', 'MENULIS'], 16) }
                         ]
                     },
                     {
                         title: 'C. MATERI LOKAL',
                         items: [
-                            { key: 'LOKAL_ASMAUL_HUSNA', label: cleanHeaderName(headers[18], 'Asmaul Husna'), score: raw[18] || '-' }
+                            { key: 'LOKAL_ASMAUL_HUSNA', label: resolveSubjectLabel(headers[18], 'Asmaul Husna'), score: valByHeader(['ASMAUL HUSNA'], 18) }
                         ]
                     },
                     {
                         title: 'D. AKHLAQ KESEHARIAN',
                         items: [
-                            { key: 'AKHLAQ_KEBERSIHAN', label: cleanHeaderName(headers[19], 'Kebersihan dan Kerapian'), score: raw[19] || '-' },
-                            { key: 'AKHLAQ_KEDISIPLINAN', label: cleanHeaderName(headers[20], 'Kedisiplinan'), score: raw[20] || '-' },
-                            { key: 'AKHLAQ_USTADZ', label: cleanHeaderName(headers[21], 'Akhlaq Kepada Ustadz/ah'), score: raw[21] || '-' },
-                            { key: 'AKHLAQ_TEMAN', label: cleanHeaderName(headers[22], 'Akhlaq Kepada Teman'), score: raw[22] || '-' },
-                            { key: 'AKHLAQ_BELAJAR', label: cleanHeaderName(headers[23], 'Akhlaq Ketika Belajar'), score: raw[23] || '-' }
+                            { key: 'AKHLAQ_KEBERSIHAN', label: resolveSubjectLabel(headers[19], 'Kebersihan dan Kerapian'), score: valByHeader(['KEBERSIHAN'], 19) },
+                            { key: 'AKHLAQ_KEDISIPLINAN', label: resolveSubjectLabel(headers[20], 'Kedisiplinan'), score: valByHeader(['KEDISIPLINAN'], 20) },
+                            { key: 'AKHLAQ_USTADZ', label: resolveSubjectLabel(headers[21], 'Akhlaq Kepada Ustadz/ah'), score: valByHeader(['AKHLAQ KEPADA USTADZ'], 21) },
+                            { key: 'AKHLAQ_TEMAN', label: resolveSubjectLabel(headers[22], 'Akhlaq Kepada Teman'), score: valByHeader(['AKHLAQ KEPADA TEMAN'], 22) },
+                            { key: 'AKHLAQ_BELAJAR', label: resolveSubjectLabel(headers[23], 'Akhlaq Ketika Belajar'), score: valByHeader(['AKHLAQ KETIKA BELAJAR'], 23) }
                         ]
                     }
                 ];
             }
 
             if (tabName === 'ALQ1-3') {
+                // Pemetaan kolom tab ALQ1-3:
+                // B (1): Nama Ustadzah, C (2): Nama Santri, D (3): Tingkat, E (4): Tahun
+                // F..I (5..8): Materi Pokok (4 kolom)
+                // J..Q (9..16): Materi Penunjang (8 kolom)
+                // R..V (17..21): Akhlaq Keseharian (5 kolom)
+                // W (22): Nasihat Ustadzah
+                const getAlqVal = (colIdx, keys, fallbackLabel) => {
+                    if (raw[colIdx] !== undefined && raw[colIdx] !== null && String(raw[colIdx]).trim() !== '') {
+                        return String(raw[colIdx]).trim();
+                    }
+                    const byKey = getColValue(gradeRow, keys, -1);
+                    return byKey !== '' ? byKey : '-';
+                };
+
                 return [
                     {
-                        title: "A. MATERI POKOK (AL-QUR'AN)",
+                        title: "A. MATERI POKOK (AL QUR'AN)",
                         items: [
-                            { key: 'POKOK_FASHOHAH', label: cleanHeaderName(headers[5], 'Fashohah'), score: raw[5] || '-' },
-                            { key: 'POKOK_TAJWID', label: cleanHeaderName(headers[6], 'Tajwid'), score: raw[6] || '-' },
-                            { key: 'POKOK_GHORIB', label: cleanHeaderName(headers[7], 'Ghorib dan Musykilat'), score: raw[7] || '-' },
-                            { key: 'POKOK_SUARA', label: cleanHeaderName(headers[8], 'Suara dan Lagu (Naghom)'), score: raw[8] || '-' }
+                            { key: 'POKOK_FASHOHAH', label: resolveSubjectLabel(headers[5], 'Fashohah'), score: getAlqVal(5, ['FASHOHAH'], 'Fashohah') },
+                            { key: 'POKOK_TAJWID', label: resolveSubjectLabel(headers[6], 'Tajwid'), score: getAlqVal(6, ['TAJWID'], 'Tajwid') },
+                            { key: 'POKOK_GHORIB', label: resolveSubjectLabel(headers[7], 'Ghorib dan Musykilat'), score: getAlqVal(7, ['GHORIB'], 'Ghorib dan Musykilat') },
+                            { key: 'POKOK_SUARA', label: resolveSubjectLabel(headers[8], 'Suara dan Lagu (Naghom)'), score: getAlqVal(8, ['SUARA DAN LAGU', 'NAGHOM', 'SUARA'], 'Suara dan Lagu') }
                         ]
                     },
                     {
                         title: 'B. MATERI PENUNJANG',
                         items: [
-                            { key: 'PENUNJANG_TEORI_TAJWID', label: cleanHeaderName(headers[9], 'Teori Ilmu Tajwid'), score: raw[9] || '-' },
-                            { key: 'PENUNJANG_AYAT_PILIHAN', label: cleanHeaderName(headers[10], 'Hafalan Ayat-ayat Pilihan'), score: raw[10] || '-' },
-                            { key: 'PENUNJANG_AMALAN_SHOLAT', label: cleanHeaderName(headers[11], 'Amalan Ibadah Sholat'), score: raw[11] || '-' },
-                            { key: 'PENUNJANG_MENULIS', label: cleanHeaderName(headers[12], 'Menulis Huruf Arab'), score: raw[12] || '-' },
-                            { key: 'PENUNJANG_AQIDAH', label: cleanHeaderName(headers[13], 'Aqidah Islamiyah'), score: raw[13] || '-' },
-                            { key: 'PENUNJANG_AKHLAQ_KARIMAH', label: cleanHeaderName(headers[14], 'Akhlaqul Karimah'), score: raw[14] || '-' },
-                            { key: 'PENUNJANG_SURAT', label: cleanHeaderName(headers[15], 'Hafalan Surat-surat Pendek'), score: raw[15] || '-' },
-                            { key: 'PENUNJANG_DOA', label: cleanHeaderName(headers[16], "Hafalan Do'a Harian"), score: raw[16] || '-' }
+                            { key: 'PENUNJANG_TEORI_TAJWID', label: resolveSubjectLabel(headers[9], 'Teori Ilmu Tajwid'), score: getAlqVal(9, ['TEORI ILMU TAJWID', 'TEORI TAJWID'], 'Teori Ilmu Tajwid') },
+                            { key: 'PENUNJANG_AYAT_PILIHAN', label: resolveSubjectLabel(headers[10], 'Hafalan Ayat-ayat Pilihan'), score: getAlqVal(10, ['AYAT PILIHAN', 'AYAT AYAT PILIHAN'], 'Hafalan Ayat-ayat Pilihan') },
+                            { key: 'PENUNJANG_AMALAN_SHOLAT', label: resolveSubjectLabel(headers[11], 'Amalan Ibadah Sholat'), score: getAlqVal(11, ['AMALAN IBADAH SHOLAT', 'AMALAN SHOLAT'], 'Amalan Ibadah Sholat') },
+                            { key: 'PENUNJANG_MENULIS', label: resolveSubjectLabel(headers[12], 'Menulis Huruf Arab'), score: getAlqVal(12, ['MENULIS HURUF ARAB', 'MENULIS'], 'Menulis Huruf Arab') },
+                            { key: 'PENUNJANG_AQIDAH', label: resolveSubjectLabel(headers[13], 'Aqidah Islamiyah'), score: getAlqVal(13, ['AQIDAH ISLAMIYAH', 'AQIDAH'], 'Aqidah Islamiyah') },
+                            { key: 'PENUNJANG_AKHLAQ_KARIMAH', label: resolveSubjectLabel(headers[14], 'Akhlaqul Karimah'), score: getAlqVal(14, ['AKHLAQUL KARIMAH'], 'Akhlaqul Karimah') },
+                            { key: 'PENUNJANG_SURAT', label: resolveSubjectLabel(headers[15], 'Hafalan Surat-surat Pendek'), score: getAlqVal(15, ['HAFALAN SURAT', 'SURAT PENDEK'], 'Hafalan Surat-surat Pendek') },
+                            { key: 'PENUNJANG_DOA', label: resolveSubjectLabel(headers[16], "Hafalan Do'a Harian"), score: getAlqVal(16, ['DO A HARIAN', 'DOA HARIAN'], "Hafalan Do'a Harian") }
                         ]
                     },
                     {
                         title: 'C. AKHLAQ KESEHARIAN',
                         items: [
-                            { key: 'AKHLAQ_KEBERSIHAN', label: cleanHeaderName(headers[17], 'Kebersihan dan Kerapian'), score: raw[17] || '-' },
-                            { key: 'AKHLAQ_KEDISIPLINAN', label: cleanHeaderName(headers[18], 'Kedisiplinan'), score: raw[18] || '-' },
-                            { key: 'AKHLAQ_USTADZ', label: cleanHeaderName(headers[19], 'Akhlaq Kepada Ustadz/ah'), score: raw[19] || '-' },
-                            { key: 'AKHLAQ_TEMAN', label: cleanHeaderName(headers[20], 'Akhlaq Kepada Teman'), score: raw[20] || '-' },
-                            { key: 'AKHLAQ_BELAJAR', label: cleanHeaderName(headers[21], 'Akhlaq Ketika Belajar'), score: raw[21] || '-' }
+                            { key: 'AKHLAQ_KEBERSIHAN', label: resolveSubjectLabel(headers[17], 'Kebersihan dan Kerapian'), score: getAlqVal(17, ['KEBERSIHAN'], 'Kebersihan dan Kerapian') },
+                            { key: 'AKHLAQ_KEDISIPLINAN', label: resolveSubjectLabel(headers[18], 'Kedisiplinan'), score: getAlqVal(18, ['KEDISIPLINAN'], 'Kedisiplinan') },
+                            { key: 'AKHLAQ_USTADZ', label: resolveSubjectLabel(headers[19], 'Akhlaq Kepada Ustadz/ah'), score: getAlqVal(19, ['AKHLAQ KEPADA USTADZ'], 'Akhlaq Kepada Ustadz/ah') },
+                            { key: 'AKHLAQ_TEMAN', label: resolveSubjectLabel(headers[20], 'Akhlaq Kepada Teman'), score: getAlqVal(20, ['AKHLAQ KEPADA TEMAN'], 'Akhlaq Kepada Teman') },
+                            { key: 'AKHLAQ_BELAJAR', label: resolveSubjectLabel(headers[21], 'Akhlaq Ketika Belajar'), score: getAlqVal(21, ['AKHLAQ KETIKA BELAJAR'], 'Akhlaq Ketika Belajar') }
                         ]
                     }
                 ];
@@ -1572,18 +1545,18 @@
                     {
                         title: 'A. MATERI POKOK (TAHFIDZ)',
                         items: [
-                            { key: 'POKOK_KELANCARAN', label: cleanHeaderName(headers[5], 'Kelancaran'), score: raw[5] || '-' },
-                            { key: 'POKOK_FASHOHAH', label: cleanHeaderName(headers[6], 'Fashohah'), score: raw[6] || '-' },
-                            { key: 'POKOK_MAKHORIJUL', label: cleanHeaderName(headers[7], 'Makhorijul Huruf'), score: raw[7] || '-' },
-                            { key: 'POKOK_TAJWID', label: cleanHeaderName(headers[8], 'Tajwid'), score: raw[8] || '-' },
-                            { key: 'POKOK_ADAB', label: cleanHeaderName(headers[9], 'Adab'), score: raw[9] || '-' }
+                            { key: 'POKOK_KELANCARAN', label: resolveSubjectLabel(headers[5], 'Kelancaran'), score: valByHeader(['KELANCARAN'], 5) },
+                            { key: 'POKOK_FASHOHAH', label: resolveSubjectLabel(headers[6], 'Fashohah'), score: valByHeader(['FASHOHAH'], 6) },
+                            { key: 'POKOK_MAKHORIJUL', label: resolveSubjectLabel(headers[7], 'Makhorijul Huruf'), score: valByHeader(['MAKHORIJUL HURUF', 'MAKHORIJUL'], 7) },
+                            { key: 'POKOK_TAJWID', label: resolveSubjectLabel(headers[8], 'Tajwid'), score: valByHeader(['TAJWID'], 8) },
+                            { key: 'POKOK_ADAB', label: resolveSubjectLabel(headers[9], 'Adab'), score: valByHeader(['ADAB'], 9) }
                         ]
                     },
                     {
                         title: 'B. CAPAIAN HAFALAN SURAH',
                         items: [
-                            { key: 'PENUNJANG_CAPAIAN', label: cleanHeaderName(headers[10], 'Capaian Surah Hafalan'), score: raw[10] || '-' },
-                            { key: 'PENUNJANG_BATASAN', label: cleanHeaderName(headers[11], 'Batasan Surah Hafalan'), score: raw[11] || '-' }
+                            { key: 'PENUNJANG_CAPAIAN', label: resolveSubjectLabel(headers[10], 'Capaian Surah Hafalan'), score: valByHeader(['CAPAIAN SURAH'], 10) },
+                            { key: 'PENUNJANG_BATASAN', label: resolveSubjectLabel(headers[11], 'Batasan Surah Hafalan'), score: valByHeader(['BATASAN SURAH'], 11) }
                         ]
                     }
                 ];
@@ -1614,7 +1587,7 @@
                 const rTahun = norm(getColValue(r, ['TAHUN'], tahunIdx));
 
                 if (targetTingkatNorm && rTingkat && rTingkat !== targetTingkatNorm) return;
-                if (targetTahunNorm && rTahun && rTahun !== targetTahunNorm) return;
+                if (targetTahunNorm && rTahun && !isYearMatch(rTahun, targetTahunNorm)) return;
 
                 latestByStudent.set(sName, r);
             });
@@ -1666,10 +1639,7 @@
         }
 
         function cleanHeaderName(headerStr, fallback) {
-            if (!headerStr) return fallback;
-            const parts = String(headerStr).split('-');
-            const tail = parts[parts.length - 1].trim();
-            return tail || fallback;
+            return resolveSubjectLabel(headerStr, fallback);
         }
 
         function renderTahfidzProgress(capaianText, batasanText, capaianKe, batasanKe) {
@@ -1711,11 +1681,12 @@
                         totalNumeric += evalObj.num;
                         countNumeric++;
                     }
+                    const safeLabel = !isSubjectLabelNoise(item.label, '') && item.label ? item.label : '-';
                     const classAvgVal = itemAvgMap[item.key] || item.classAvg || '-';
                     tbody.innerHTML += `
                         <tr class="hover:bg-slate-50/70">
                             <td class="py-2 px-3 border-r border-slate-200 text-center text-slate-500">${idx + 1}</td>
-                            <td class="py-2 px-3.5 border-r border-slate-200 font-medium text-slate-800">${escapeHtml(item.label)}</td>
+                            <td class="py-2 px-3.5 border-r border-slate-200 font-medium text-slate-800">${escapeHtml(safeLabel)}</td>
                             <td class="py-2 px-3.5 border-r border-slate-200 text-center font-bold text-slate-900">${escapeHtml(item.score || '-')}</td>
                             <td class="py-2 px-3.5 text-center font-semibold text-emerald-800">${escapeHtml(classAvgVal)}</td>
                         </tr>
@@ -1794,8 +1765,8 @@
                     namaGuru = gradeRow.raw[24] || getColValue(gradeRow, ['NAMA GURU PENILAI']);
                     nasihatGuru = gradeRow.raw[25] || getColValue(gradeRow, ['NASIHAT GURU']) || '-';
                 } else if (tabName === 'ALQ1-3') {
-                    namaGuru = gradeRow.raw[1] || getColValue(gradeRow, ['NAMA GURU PENILAI']);
-                    nasihatGuru = gradeRow.raw[22] || getColValue(gradeRow, ['NASIHAT GURU']) || '-';
+                    namaGuru = (gradeRow.raw[1] && String(gradeRow.raw[1]).trim()) || getColValue(gradeRow, ['NAMA USTADZAH', 'NAMA GURU PENILAI']);
+                    nasihatGuru = (gradeRow.raw[22] && String(gradeRow.raw[22]).trim()) || getColValue(gradeRow, ['NASIHAT USTADZAH', 'NASIHAT GURU']) || '-';
                 } else if (tabName === 'TAHFIDZ') {
                     namaGuru = gradeRow.raw[1] || getColValue(gradeRow, ['NAMA GURU PENILAI']);
                     nasihatGuru = gradeRow.raw[12] || getColValue(gradeRow, ['CATATAN GURU', 'NASIHAT GURU']) || '-';
