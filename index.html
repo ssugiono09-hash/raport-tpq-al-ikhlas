@@ -1737,7 +1737,14 @@
             if (avgVal === null || avgVal === undefined || avgVal === '' || avgVal === '-') {
                 return '-';
             }
-            return formatScale1To5UpperText(avgVal);
+            if (isPaudOrJilid1(tingkatStr, tabName)) {
+                return formatScale1To5UpperText(avgVal);
+            }
+            const num = parseFloat(String(avgVal).replace(',', '.'));
+            if (Number.isNaN(num)) {
+                return String(avgVal);
+            }
+            return num.toFixed(2);
         }
 
         function cleanHeaderName(headerStr, fallback) {
@@ -1803,7 +1810,8 @@
 
             if (countNumeric > 0) {
                 const avgRaw = totalNumeric / countNumeric;
-                const avgText = formatScale1To5UpperText(avgRaw);
+                const isTextScale = isPaudOrJilid1(tingkatStr, tabName);
+                const avgDisplay = isTextScale ? formatScale1To5UpperText(avgRaw) : avgRaw.toFixed(2);
                 const rawOverall = classAverages.overallAverage && classAverages.overallAverage !== '-'
                     ? classAverages.overallAverage
                     : avgRaw;
@@ -1814,7 +1822,7 @@
                             Nilai Rata-Rata Santri &amp; Rata-Rata Kelas
                         </td>
                         <td class="py-2.5 px-3.5 text-center border-r border-slate-300 text-emerald-900 text-sm">
-                            ${escapeHtml(avgText)}
+                            ${escapeHtml(avgDisplay)}
                         </td>
                         <td class="py-2.5 px-3.5 text-center text-emerald-800 text-sm">
                             ${escapeHtml(overallClassAvg)}
