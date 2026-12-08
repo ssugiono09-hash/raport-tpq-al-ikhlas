@@ -957,6 +957,16 @@
             if (!rawStr || rawStr === '-') {
                 return { isNumeric: false, num: NaN };
             }
+
+            // Jika format teks skala seperti "4 - Baik" atau "4 (Baik)"
+            const leadingNumMatch = rawStr.match(/^([1-5])(?:\s*[-–—:(]|\s+(?:SANGAT|BAIK|CUKUP|KURANG))/i);
+            if (leadingNumMatch && leadingNumMatch[1]) {
+                const parsedLeading = parseFloat(leadingNumMatch[1]);
+                if (!Number.isNaN(parsedLeading)) {
+                    return { isNumeric: true, num: parsedLeading };
+                }
+            }
+
             const cleaned = rawStr.replace(',', '.');
             if (/^-?\d+(\.\d+)?$/.test(cleaned)) {
                 const num = parseFloat(cleaned);
@@ -964,6 +974,27 @@
                     return { isNumeric: true, num };
                 }
             }
+
+            // Konversi nilai predikat teks pada sheet ke angka skala 1-5
+            const n = norm(rawStr);
+            if (!n) return { isNumeric: false, num: NaN };
+
+            if (n.includes('SANGAT BAIK') || n === 'SB' || n === 'A PLUS' || n === 'A+') {
+                return { isNumeric: true, num: 5 };
+            }
+            if (n.includes('SANGAT KURANG') || n === 'SK' || n === 'E') {
+                return { isNumeric: true, num: 1 };
+            }
+            if (n.includes('KURANG') || n === 'K' || n === 'D') {
+                return { isNumeric: true, num: 2 };
+            }
+            if (n.includes('CUKUP') || n === 'C') {
+                return { isNumeric: true, num: 3 };
+            }
+            if (n.includes('BAIK') || n === 'B' || n === 'A') {
+                return { isNumeric: true, num: 4 };
+            }
+
             return { isNumeric: false, num: NaN };
         }
 
@@ -1592,9 +1623,23 @@
                 latestByStudent.set(sName, r);
             });
 
-            const cohortRows = Array.from(latestByStudent.values());
+            let cohortRows = Array.from(latestByStudent.values());
+
+            // Fallback jika filter tahun/tingkat spesifik tidak cocok dengan baris yang ada di tab nilai
             if (cohortRows.length === 0) {
-                return { itemAverages, overallAverage: '-' };
+                const fallbackByStudent = new Map();
+                allRowsInTab.forEach(r => {
+                    const sName = norm(getColValue(r, ['NAMA SANTRI'], nameIdx));
+                    if (!sName) return;
+                    const rTingkat = norm(getColValue(r, ['TINGKAT'], tingkatIdx));
+                    if (targetTingkatNorm && rTingkat && rTingkat !== targetTingkatNorm) return;
+                    fallbackByStudent.set(sName, r);
+                });
+                cohortRows = Array.from(fallbackByStudent.values());
+            }
+
+            if (cohortRows.length === 0) {
+                cohortRows = allRowsInTab;
             }
 
             const sums = {};
@@ -1608,6 +1653,9 @@
                 let studentNumericCount = 0;
 
                 secs.forEach(sec => {
+                    const isAkhlaqSec = norm(sec.title).includes('AKHLAQ KESEHARIAN');
+                    if (isAkhlaqSec) return;
+
                     sec.items.forEach(item => {
                         const evalObj = evaluatePredicate(item.score);
                         if (evalObj.isNumeric) {
@@ -1627,15 +1675,69 @@
 
             Object.keys(sums).forEach(key => {
                 if (counts[key] > 0) {
-                    itemAverages[key] = (sums[key] / counts[key]).toFixed(1);
+                    itemAverages[key] = (sums[key] / counts[key]).toFixed(2);
                 }
             });
 
             const overallAverage = totalStudentAvgCount > 0
-                ? (totalStudentAvgSum / totalStudentAvgCount).toFixed(1)
+                ? (totalStudentAvgSum / totalStudentAvgCount).toFixed(2)
                 : '-';
 
             return { itemAverages, overallAverage };
+        }
+
+        function isPaudOrJilid1(tingkatStr, tabName = '') {
+            const t = norm(tingkatStr);
+            if (t.includes('PAUD') || /\bJILID\s*1\b/.test(t) || /\bJLD\s*1\b/.test(t) || t === '1') {
+                return true;
+            }
+            if (tabName === 'PAUD-JLD1' && !t.includes('JILID') && !t.includes('JLD')) {
+                return true;
+            }
+            return false;
+        }
+
+        function truncateScoreToScale1To5(avgVal) {
+            if (avgVal === null || avgVal === undefined || avgVal === '' || avgVal === '-') {
+                return null;
+            }
+            const num = parseFloat(String(avgVal).replace(',', '.'));
+            if (Number.isNaN(num)) {
+                return null;
+            }
+
+            // Ambil digit pertama setelah koma/titik: 0-4 dibulatkan ke bawah, 5-9 dibulatkan ke atas
+            const fixedStr = num.toFixed(2);
+            const parts = fixedStr.split('.');
+            const intPart = parseInt(parts[0], 10);
+            const firstDecimalDigit = parts[1] ? parseInt(parts[1][0], 10) : 0;
+
+            const rounded = firstDecimalDigit >= 5 ? intPart + 1 : intPart;
+            return Math.max(1, Math.min(5, rounded));
+        }
+
+        function formatScale1To5UpperText(avgVal) {
+            const scoreNum = truncateScoreToScale1To5(avgVal);
+            if (scoreNum === null) {
+                return '-';
+            }
+
+            const scaleLabels = {
+                1: 'SANGAT KURANG',
+                2: 'KURANG',
+                3: 'CUKUP',
+                4: 'BAIK',
+                5: 'SANGAT BAIK'
+            };
+
+            return scaleLabels[scoreNum] || '-';
+        }
+
+        function formatClassAverageDisplay(avgVal, tingkatStr, tabName = '') {
+            if (avgVal === null || avgVal === undefined || avgVal === '' || avgVal === '-') {
+                return '-';
+            }
+            return formatScale1To5UpperText(avgVal);
         }
 
         function cleanHeaderName(headerStr, fallback) {
@@ -1655,8 +1757,7 @@
             document.getElementById('tahfidz-progress-label').textContent = `${done} / ${total} Surah (${pct}%)`;
             document.getElementById('tahfidz-progress-bar').style.width = `${pct}%`;
         }
-
-        function renderGradeTable(sections, classAverages = { itemAverages: {}, overallAverage: '-' }) {
+        function renderGradeTable(sections, classAverages = { itemAverages: {}, overallAverage: '-' }, tingkatStr = '', tabName = '') {
             const tbody = document.getElementById('raport-table-body');
             const tfoot = document.getElementById('raport-table-foot');
             tbody.innerHTML = '';
@@ -1667,6 +1768,8 @@
             const itemAvgMap = classAverages.itemAverages || {};
 
             sections.forEach(sec => {
+                const isAkhlaqSec = norm(sec.title).includes('AKHLAQ KESEHARIAN');
+
                 tbody.innerHTML += `
                     <tr class="bg-emerald-50/80">
                         <td colspan="4" class="py-2 px-3.5 font-bold text-emerald-950 text-xs uppercase tracking-wider border-y border-slate-300">
@@ -1677,12 +1780,16 @@
 
                 sec.items.forEach((item, idx) => {
                     const evalObj = evaluatePredicate(item.score);
-                    if (evalObj.isNumeric) {
+                    if (!isAkhlaqSec && evalObj.isNumeric) {
                         totalNumeric += evalObj.num;
                         countNumeric++;
                     }
                     const safeLabel = !isSubjectLabelNoise(item.label, '') && item.label ? item.label : '-';
-                    const classAvgVal = itemAvgMap[item.key] || item.classAvg || '-';
+                    let classAvgVal = '-';
+                    if (!isAkhlaqSec) {
+                        const rawClassAvg = itemAvgMap[item.key] || item.classAvg || (evalObj.isNumeric ? evalObj.num : '-');
+                        classAvgVal = formatClassAverageDisplay(rawClassAvg, tingkatStr, tabName);
+                    }
                     tbody.innerHTML += `
                         <tr class="hover:bg-slate-50/70">
                             <td class="py-2 px-3 border-r border-slate-200 text-center text-slate-500">${idx + 1}</td>
@@ -1695,15 +1802,19 @@
             });
 
             if (countNumeric > 0) {
-                const avg = (totalNumeric / countNumeric).toFixed(1);
-                const overallClassAvg = classAverages.overallAverage || '-';
+                const avgRaw = totalNumeric / countNumeric;
+                const avgText = formatScale1To5UpperText(avgRaw);
+                const rawOverall = classAverages.overallAverage && classAverages.overallAverage !== '-'
+                    ? classAverages.overallAverage
+                    : avgRaw;
+                const overallClassAvg = formatClassAverageDisplay(rawOverall, tingkatStr, tabName);
                 tfoot.innerHTML = `
                     <tr>
                         <td colspan="2" class="py-2.5 px-3.5 text-right border-r border-slate-300 uppercase text-xs tracking-wider">
                             Nilai Rata-Rata Santri &amp; Rata-Rata Kelas
                         </td>
                         <td class="py-2.5 px-3.5 text-center border-r border-slate-300 text-emerald-900 text-sm">
-                            ${avg}
+                            ${escapeHtml(avgText)}
                         </td>
                         <td class="py-2.5 px-3.5 text-center text-emerald-800 text-sm">
                             ${escapeHtml(overallClassAvg)}
@@ -1756,7 +1867,7 @@
                 warningEl.classList.add('hidden');
                 const sections = buildGradeSections(tabName, gradeRow);
                 const classAverages = computeClassAverages(tabName, allRowsInTab, tingkat, tahun);
-                renderGradeTable(sections, classAverages);
+                renderGradeTable(sections, classAverages, tingkat, tabName);
 
                 if (tabName === 'PAUD-JLD1') {
                     namaGuru = gradeRow.raw[1] || getColValue(gradeRow, ['NAMA GURU PENILAI']);
@@ -1938,7 +2049,7 @@
             document.getElementById('rep-nis').textContent = demo.login.nis;
             populateRaportDropdowns(DEFAULT_TINGKAT_OPTIONS, demo.login.tingkat, DEFAULT_TAHUN_OPTIONS, demo.login.tahun);
             document.getElementById('raport-empty-warning').classList.add('hidden');
-            renderGradeTable(demo.nilai.sections, { itemAverages: {}, overallAverage: '-' });
+            renderGradeTable(demo.nilai.sections, { itemAverages: {}, overallAverage: '-' }, demo.login.tingkat, '');
 
             document.getElementById('rep-nasihat-guru').textContent = demo.nilai.nasihatGuru;
             document.getElementById('rep-nama-ortu-label').textContent = `(${demo.nasihatOrtu.namaOrtu})`;
