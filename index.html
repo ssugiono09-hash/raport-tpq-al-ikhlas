@@ -2086,6 +2086,36 @@
         // ===================================================================
         // 9. RENDER BIODATA BUKU INDUK SANTRI
         // ===================================================================
+        function buildStudentPhotoCandidates(nis, sheetFotoUrl) {
+            const candidates = [];
+            const cleanNis = String(nis || '').trim();
+            if (cleanNis) {
+                candidates.push(`./foto-santri/${encodeURIComponent(cleanNis)}.jpeg`);
+            }
+            if (sheetFotoUrl) {
+                candidates.push(sheetFotoUrl);
+            }
+            return candidates;
+        }
+
+        function applyPhotoWithFallback(imgEl, candidates, fallbackPhoto) {
+            if (!imgEl) return;
+            const queue = Array.isArray(candidates) ? [...candidates] : [];
+
+            const tryNext = () => {
+                const nextUrl = queue.shift();
+                if (!nextUrl) {
+                    imgEl.onerror = null;
+                    imgEl.src = fallbackPhoto;
+                    return;
+                }
+                imgEl.onerror = tryNext;
+                imgEl.src = nextUrl;
+            };
+
+            tryNext();
+        }
+
         function renderBiodataSection(session, indukRow) {
             const nama = getColValue(indukRow, ['NAMA SANTRI'], 3) || session.username || '-';
             const panggilan = getColValue(indukRow, ['NAMA PANGGILAN', 'PANGGILAN'], 5) || '-';
@@ -2115,10 +2145,8 @@
             const initials = nama.split(' ').slice(0, 2).map(w => w[0] || '').join('') || 'S';
             const fallbackPhoto = `https://placehold.co/220x260/065f46/ffffff?text=${encodeURIComponent(initials)}`;
             const bioFotoEl = document.getElementById('bio-foto');
-            if (bioFotoEl) {
-                bioFotoEl.onerror = () => { bioFotoEl.src = fallbackPhoto; };
-                bioFotoEl.src = fotoUrl || fallbackPhoto;
-            }
+            const candidates = buildStudentPhotoCandidates(nis, fotoUrl);
+            applyPhotoWithFallback(bioFotoEl, candidates, fallbackPhoto);
 
             setTextIfExists('bio-nama', nama);
             setTextIfExists('bio-panggilan', panggilan);
