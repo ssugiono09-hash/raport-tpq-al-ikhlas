@@ -448,8 +448,11 @@
 
                     <div class="flex flex-col items-center justify-between min-h-[120px]">
                         <p class="text-slate-600">Mengetahui,<br><strong class="text-slate-900">Kepala TPQ Al Ikhlas</strong></p>
-                        <div class="my-1 h-16 flex items-center justify-center">
-                            <img id="ttd-img-kepala" src="" alt="TTD Kepala TPQ" class="hidden max-h-16 object-contain">
+                        <div class="relative my-1 h-16 w-40 flex items-center justify-center">
+                            <img id="ttd-img-kepala" src="" alt="TTD Kepala TPQ" class="hidden relative z-10 max-h-16 object-contain">
+                            <img id="stempel-img-kepala" src="./ttd/stempel.png" alt="Stempel TPQ Al Ikhlas"
+                                onerror="this.classList.add('hidden')"
+                                class="hidden pointer-events-none absolute z-20 right-1 top-1/2 -translate-y-1/2 h-20 w-20 object-contain opacity-90 mix-blend-multiply">
                         </div>
                         <p class="font-bold text-slate-900 underline decoration-slate-400 underline-offset-4 pt-10" id="ttd-nama-kepala">Hari Taryadi</p>
                     </div>
@@ -1896,14 +1899,15 @@
                 }
             }
 
-            return candidates;
+            return Array.from(new Set(candidates));
         }
 
-        function applySignatureImage(imgEl, nameEl, candidates) {
+        function applySignatureImage(imgEl, nameEl, candidates, stempelEl = null) {
             if (!imgEl) return;
             const queue = Array.isArray(candidates) ? [...candidates] : [];
 
             imgEl.classList.add('hidden');
+            if (stempelEl) stempelEl.classList.add('hidden');
             if (nameEl) nameEl.classList.add('pt-10');
 
             const tryNext = () => {
@@ -1912,12 +1916,16 @@
                     imgEl.onerror = null;
                     imgEl.onload = null;
                     imgEl.classList.add('hidden');
+                    if (stempelEl) stempelEl.classList.add('hidden');
                     if (nameEl) nameEl.classList.add('pt-10');
                     return;
                 }
                 imgEl.onload = () => {
                     imgEl.classList.remove('hidden');
                     if (nameEl) nameEl.classList.remove('pt-10');
+                    if (stempelEl) {
+                        stempelEl.classList.remove('hidden');
+                    }
                 };
                 imgEl.onerror = tryNext;
                 imgEl.src = nextUrl;
@@ -2020,9 +2028,10 @@
             toggleEditNasihatOrtu(false);
 
             const kepalaImgEl = document.getElementById('ttd-img-kepala');
+            const kepalaStempelEl = document.getElementById('stempel-img-kepala');
             const kepalaNameEl = setTextIfExists('ttd-nama-kepala', 'Hari Taryadi');
             const kepalaCandidates = buildSignatureCandidates('Hari Taryadi', 'kepala-tpq', ttdRows);
-            applySignatureImage(kepalaImgEl, kepalaNameEl, kepalaCandidates);
+            applySignatureImage(kepalaImgEl, kepalaNameEl, kepalaCandidates, kepalaStempelEl);
 
             const guruImgEl = document.getElementById('ttd-img-guru');
             const cleanGuru = (namaGuru || '').trim();
