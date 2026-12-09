@@ -442,22 +442,22 @@
                 <div class="signature-section grid grid-cols-3 gap-3 sm:gap-6 pt-4 mt-4 border-t border-slate-200 text-center text-xs sm:text-sm">
                     <div class="flex flex-col items-center justify-between min-h-[120px]">
                         <p class="text-slate-600">Mengetahui,<br><strong class="text-slate-900">Orang Tua / Wali</strong></p>
-                        <div class="my-2 h-12 flex items-center justify-center"></div>
+                        <div class="my-2 h-14 flex items-center justify-center"></div>
                         <p class="font-bold text-slate-900 underline decoration-slate-400 underline-offset-4" id="ttd-nama-ortu">( .................................... )</p>
                     </div>
 
                     <div class="flex flex-col items-center justify-between min-h-[120px]">
                         <p class="text-slate-600">Mengetahui,<br><strong class="text-slate-900">Kepala TPQ Al Ikhlas</strong></p>
-                        <div class="my-1 h-14 flex items-center justify-center">
-                            <img id="ttd-img-kepala" src="" alt="TTD Kepala TPQ" class="hidden max-h-14 object-contain">
+                        <div class="my-1 h-16 flex items-center justify-center">
+                            <img id="ttd-img-kepala" src="" alt="TTD Kepala TPQ" class="hidden max-h-16 object-contain">
                         </div>
                         <p class="font-bold text-slate-900 underline decoration-slate-400 underline-offset-4 pt-10" id="ttd-nama-kepala">Hari Taryadi</p>
                     </div>
 
                     <div class="flex flex-col items-center justify-between min-h-[120px]">
                         <p class="text-slate-600">Surabaya,<br><strong class="text-slate-900">Ustadzah Pembimbing</strong></p>
-                        <div class="my-1 h-14 flex items-center justify-center">
-                            <img id="ttd-img-guru" src="" alt="TTD Ustadzah" class="hidden max-h-14 object-contain">
+                        <div class="my-1 h-16 flex items-center justify-center">
+                            <img id="ttd-img-guru" src="" alt="TTD Ustadzah" class="hidden max-h-16 object-contain">
                         </div>
                         <p class="font-bold text-slate-900 underline decoration-slate-400 underline-offset-4 pt-10" id="ttd-nama-guru">....................................</p>
                     </div>
@@ -1841,6 +1841,91 @@
             }
         }
 
+        function slugifySignatureName(nameStr) {
+            return String(nameStr || '')
+                .toLowerCase()
+                .replace(/\b(ustadzah|ustadz|ust\.?|bapak|ibu|h\.?|hj\.?|s\.pd\.?i?|s\.ag|m\.pd)\b/gi, '')
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        }
+
+        function buildSignatureCandidates(personName, fixedSlug, ttdRows) {
+            const candidates = [];
+            const slugs = new Set();
+
+            const explicitSignatureMap = {
+                'HARI TARYADI': 'hari-taryadi',
+                'NUR KAMILIAH': 'kamiliah',
+                'NANI HANIK': 'hanik',
+                'NUR AZIZAH': 'azizah',
+                'CHUSNUL CHOTIMAH': 'chusnul'
+            };
+
+            const normalizedPerson = norm(personName);
+            Object.entries(explicitSignatureMap).forEach(([keyName, fileSlug]) => {
+                if (normalizedPerson === keyName || normalizedPerson.includes(keyName)) {
+                    slugs.add(fileSlug);
+                }
+            });
+
+            if (fixedSlug) slugs.add(fixedSlug);
+            const autoSlug = slugifySignatureName(personName);
+            if (autoSlug) {
+                slugs.add(autoSlug);
+                const words = autoSlug.split('-').filter(Boolean);
+                const lastWord = words[words.length - 1];
+                const firstWord = words[0];
+                if (lastWord && lastWord.length >= 3) slugs.add(lastWord);
+                if (firstWord && firstWord.length >= 3) slugs.add(firstWord);
+            }
+
+            slugs.forEach(s => {
+                candidates.push(`./ttd/${s}.png`);
+                candidates.push(`./ttd/${s}.jpeg`);
+                candidates.push(`./ttd/${s}.jpg`);
+            });
+
+            if (personName && Array.isArray(ttdRows)) {
+                const target = norm(personName);
+                const matchedRow = ttdRows.find(r => norm((r.raw || []).join(' ')).includes(target));
+                if (matchedRow) {
+                    const urlFromSheet = (matchedRow.raw || []).find(v => v && String(v).trim().startsWith('http'));
+                    if (urlFromSheet) {
+                        candidates.push(convertDriveImageUrl(urlFromSheet));
+                    }
+                }
+            }
+
+            return candidates;
+        }
+
+        function applySignatureImage(imgEl, nameEl, candidates) {
+            if (!imgEl) return;
+            const queue = Array.isArray(candidates) ? [...candidates] : [];
+
+            imgEl.classList.add('hidden');
+            if (nameEl) nameEl.classList.add('pt-10');
+
+            const tryNext = () => {
+                const nextUrl = queue.shift();
+                if (!nextUrl) {
+                    imgEl.onerror = null;
+                    imgEl.onload = null;
+                    imgEl.classList.add('hidden');
+                    if (nameEl) nameEl.classList.add('pt-10');
+                    return;
+                }
+                imgEl.onload = () => {
+                    imgEl.classList.remove('hidden');
+                    if (nameEl) nameEl.classList.remove('pt-10');
+                };
+                imgEl.onerror = tryNext;
+                imgEl.src = nextUrl;
+            };
+
+            tryNext();
+        }
+
         function renderRaportLive(session, tabName, gradeRow, ortuRow, indukRow, absenSummary, ttdRows, preserveDropdownSelection = false, allRowsInTab = []) {
             const namaSantri = session.username || getColValue(indukRow, ['NAMA SANTRI'], 3) || '-';
             const nis = session.nis || getColValue(indukRow, ['NO. INDUK', 'NO INDUK'], 0) || '-';
@@ -1936,26 +2021,18 @@
 
             const kepalaImgEl = document.getElementById('ttd-img-kepala');
             const kepalaNameEl = setTextIfExists('ttd-nama-kepala', 'Hari Taryadi');
-            if (kepalaImgEl) kepalaImgEl.classList.add('hidden');
-            if (kepalaNameEl) kepalaNameEl.classList.add('pt-10');
+            const kepalaCandidates = buildSignatureCandidates('Hari Taryadi', 'kepala-tpq', ttdRows);
+            applySignatureImage(kepalaImgEl, kepalaNameEl, kepalaCandidates);
 
             const guruImgEl = document.getElementById('ttd-img-guru');
             const cleanGuru = (namaGuru || '').trim();
             const guruNameEl = setTextIfExists('ttd-nama-guru', cleanGuru || '....................................');
-            if (guruImgEl) guruImgEl.classList.add('hidden');
-            if (guruNameEl) guruNameEl.classList.add('pt-10');
-
-            if (cleanGuru && Array.isArray(ttdRows)) {
-                const targetGuru = norm(cleanGuru);
-                const guruRow = ttdRows.find(r => norm(r.raw.join(' ')).includes(targetGuru));
-                if (guruRow) {
-                    const urlGuru = guruRow.raw.find(v => v && v.startsWith('http'));
-                    if (urlGuru && guruImgEl) {
-                        guruImgEl.src = convertDriveImageUrl(urlGuru);
-                        guruImgEl.classList.remove('hidden');
-                        if (guruNameEl) guruNameEl.classList.remove('pt-10');
-                    }
-                }
+            if (cleanGuru) {
+                const guruCandidates = buildSignatureCandidates(cleanGuru, '', ttdRows);
+                applySignatureImage(guruImgEl, guruNameEl, guruCandidates);
+            } else {
+                if (guruImgEl) guruImgEl.classList.add('hidden');
+                if (guruNameEl) guruNameEl.classList.add('pt-10');
             }
         }
 
