@@ -227,8 +227,12 @@
 
             <!-- Tab Navigasi Dashboard -->
             <div class="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto border-t border-slate-100 bg-slate-50/70">
-                <button type="button" onclick="switchTab('biodata')" id="tab-btn-biodata"
+                <button type="button" onclick="switchTab('cover')" id="tab-btn-cover"
                     class="tab-btn active px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-emerald-700 text-emerald-800 flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-book-open"></i> Cover Raport
+                </button>
+                <button type="button" onclick="switchTab('biodata')" id="tab-btn-biodata"
+                    class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-emerald-700 flex items-center gap-2 whitespace-nowrap transition">
                     <i class="fa-solid fa-id-card"></i> Biodata Buku Induk
                 </button>
                 <button type="button" onclick="switchTab('raport')" id="tab-btn-raport"
@@ -251,6 +255,85 @@
 
         <!-- Konten Utama Dashboard -->
         <main id="dashboard-content" class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 lg:py-8">
+
+            <!-- =============================================================
+                 TAB 0: COVER RAPORT SANTRI (Default Setelah Login)
+            ============================================================== -->
+            <section id="tab-cover" class="print-container bg-white rounded-2xl shadow-lg border border-slate-200/80 p-4 sm:p-8 fade-in">
+                <div class="relative border-4 border-double border-emerald-800 rounded-xl p-6 sm:p-10 lg:p-12 bg-gradient-to-b from-emerald-50/60 via-white to-amber-50/40 overflow-hidden flex flex-col items-center justify-between text-center min-h-[760px]">
+                    <!-- Ornamen Sudut -->
+                    <div class="pointer-events-none absolute top-3 left-3 w-10 h-10 border-t-2 border-l-2 border-amber-500 rounded-tl-lg"></div>
+                    <div class="pointer-events-none absolute top-3 right-3 w-10 h-10 border-t-2 border-r-2 border-amber-500 rounded-tr-lg"></div>
+                    <div class="pointer-events-none absolute bottom-3 left-3 w-10 h-10 border-b-2 border-l-2 border-amber-500 rounded-bl-lg"></div>
+                    <div class="pointer-events-none absolute bottom-3 right-3 w-10 h-10 border-b-2 border-r-2 border-amber-500 rounded-br-lg"></div>
+
+                    <!-- Bagian Atas: Basmalah & Judul Raport -->
+                    <div class="w-full pt-2">
+                        <p class="font-arabic text-2xl sm:text-3xl text-emerald-900 mb-3">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
+                        <div class="inline-block px-4 py-1 rounded-full bg-emerald-100/80 border border-emerald-300 text-emerald-900 text-xs font-bold tracking-widest uppercase mb-3">
+                            Buku Laporan Evaluasi Hasil Belajar
+                        </div>
+                        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight uppercase">
+                            RAPORT SANTRI
+                        </h1>
+                        <h2 class="text-lg sm:text-2xl font-bold text-emerald-800 mt-1">
+                            TAMAN PENDIDIKAN AL-QUR'AN (TPQ) AL IKHLAS
+                        </h2>
+                    </div>
+
+                    <!-- Bagian Tengah: Lambang Lembaga -->
+                    <div class="my-6 flex flex-col items-center">
+                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 text-white flex items-center justify-center shadow-lg border-4 border-amber-400">
+                            <i class="fa-solid fa-book-quran text-5xl sm:text-6xl text-amber-300"></i>
+                        </div>
+                        <p class="mt-3 text-xs sm:text-sm font-semibold text-emerald-900 italic">
+                            "Sebaik-baik kalian adalah yang mempelajari Al-Qur'an dan mengajarkannya"
+                        </p>
+                    </div>
+
+                    <!-- Kotak Identitas Santri -->
+                    <div class="w-full max-w-lg bg-white/95 border-2 border-emerald-700 rounded-2xl p-5 sm:p-6 shadow-sm text-left space-y-3">
+                        <div class="text-center pb-2 border-b border-emerald-100">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-700">Identitas Santri</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 text-xs sm:text-sm items-center">
+                            <span class="text-slate-500 font-medium">Nama Lengkap</span>
+                            <span id="cover-nama" class="sm:col-span-2 font-extrabold text-slate-900 uppercase text-sm sm:text-base">-</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 text-xs sm:text-sm items-center">
+                            <span class="text-slate-500 font-medium">No. Induk / NIS</span>
+                            <span id="cover-nis" class="sm:col-span-2 font-bold text-slate-800">-</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 text-xs sm:text-sm items-center">
+                            <span class="text-slate-500 font-medium">Tingkat / Jilid</span>
+                            <span id="cover-tingkat" class="sm:col-span-2 font-bold text-emerald-800 uppercase">-</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 text-xs sm:text-sm items-center">
+                            <span class="text-slate-500 font-medium">Tahun Pelajaran</span>
+                            <span id="cover-tahun" class="sm:col-span-2 font-bold text-slate-800">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Bagian Bawah: Alamat Lembaga & Tombol Navigasi Cepat -->
+                    <div class="w-full pt-6 mt-4 border-t border-emerald-200/80">
+                        <p class="font-bold text-sm sm:text-base text-slate-900 uppercase tracking-wide">TPQ AL IKHLAS</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Surabaya, Jawa Timur</p>
+
+                        <div class="no-print mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                            <button type="button" onclick="switchTab('biodata')"
+                                class="px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs sm:text-sm font-semibold transition inline-flex items-center gap-2">
+                                <i class="fa-solid fa-id-card"></i>
+                                <span>Lihat Biodata</span>
+                            </button>
+                            <button type="button" onclick="switchTab('raport')"
+                                class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center gap-2">
+                                <i class="fa-solid fa-file-lines"></i>
+                                <span>Buka Raport Nilai</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <!-- =============================================================
                  TAB A: RAPORT NILAI (Tampilan Utama & Cetak A4)
@@ -470,7 +553,7 @@
             <!-- =============================================================
                  TAB B: BIODATA BUKU INDUK SANTRI
             ============================================================== -->
-            <section id="tab-biodata" class="bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-8 fade-in">
+            <section id="tab-biodata" class="hidden bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-8 fade-in">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-200">
                     <div>
                         <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -1198,6 +1281,7 @@
                 );
 
                 renderBiodataSection(session, indukRow);
+                renderCoverSection(session, indukRow, defaultTingkat, defaultTahun);
                 const absenSummary = renderAbsensiSection(absenData.rows || [], studentNameNorm, defaultTahun);
 
                 const ortuRow = (ortuData.rows || []).find(r => {
@@ -1233,7 +1317,7 @@
                     allGradeRows
                 );
 
-                switchTab('biodata');
+                switchTab('cover');
             } catch (err) {
                 console.error(err);
                 showLoginAlert('Terjadi kesalahan saat memuat data santri dari Google Sheets.');
@@ -1255,6 +1339,8 @@
                 setTextIfExists('rep-tingkat-print', selectedTingkat);
                 setTextIfExists('rep-tahun-print', selectedTahun);
                 setTextIfExists('absen-tahun-badge', `Tahun: ${selectedTahun}`);
+                setTextIfExists('cover-tingkat', selectedTingkat || '-');
+                setTextIfExists('cover-tahun', selectedTahun || '-');
                 return;
             }
 
@@ -1271,6 +1357,8 @@
                 const updatedSession = { ...session, tingkat: selectedTingkat, tahun: selectedTahun };
                 activeStudentBundle.session = updatedSession;
                 activeStudentBundle.absenSummary = absenSummary;
+
+                renderCoverSection(updatedSession, indukRow, selectedTingkat, selectedTahun);
 
                 renderRaportLive(
                     updatedSession,
@@ -1883,9 +1971,11 @@
             }
 
             slugs.forEach(s => {
+                candidates.push(`ttd/${s}.png`);
                 candidates.push(`./ttd/${s}.png`);
-                candidates.push(`./ttd/${s}.jpeg`);
-                candidates.push(`./ttd/${s}.jpg`);
+                candidates.push(`ttd/${s}.PNG`);
+                candidates.push(`ttd/${s}.jpeg`);
+                candidates.push(`ttd/${s}.jpg`);
             });
 
             if (personName && Array.isArray(ttdRows)) {
@@ -1902,12 +1992,34 @@
             return Array.from(new Set(candidates));
         }
 
+        function applyStempelImage(stempelEl) {
+            if (!stempelEl) return;
+            const stempelCandidates = ['ttd/stempel.png', './ttd/stempel.png', 'ttd/stempel.PNG', 'ttd/stempel.jpeg', 'ttd/stempel.jpg'];
+            const tryNextStempel = () => {
+                const nextUrl = stempelCandidates.shift();
+                if (!nextUrl) {
+                    stempelEl.onerror = null;
+                    stempelEl.onload = null;
+                    stempelEl.classList.add('hidden');
+                    return;
+                }
+                stempelEl.onload = () => {
+                    stempelEl.classList.remove('hidden');
+                };
+                stempelEl.onerror = tryNextStempel;
+                stempelEl.src = nextUrl;
+            };
+            tryNextStempel();
+        }
+
         function applySignatureImage(imgEl, nameEl, candidates, stempelEl = null) {
             if (!imgEl) return;
             const queue = Array.isArray(candidates) ? [...candidates] : [];
 
             imgEl.classList.add('hidden');
-            if (stempelEl) stempelEl.classList.add('hidden');
+            if (stempelEl) {
+                applyStempelImage(stempelEl);
+            }
             if (nameEl) nameEl.classList.add('pt-10');
 
             const tryNext = () => {
@@ -1916,16 +2028,12 @@
                     imgEl.onerror = null;
                     imgEl.onload = null;
                     imgEl.classList.add('hidden');
-                    if (stempelEl) stempelEl.classList.add('hidden');
                     if (nameEl) nameEl.classList.add('pt-10');
                     return;
                 }
                 imgEl.onload = () => {
                     imgEl.classList.remove('hidden');
                     if (nameEl) nameEl.classList.remove('pt-10');
-                    if (stempelEl) {
-                        stempelEl.classList.remove('hidden');
-                    }
                 };
                 imgEl.onerror = tryNext;
                 imgEl.src = nextUrl;
@@ -2176,12 +2284,18 @@
             const candidates = [];
             const cleanNis = String(nis || '').trim();
             if (cleanNis) {
-                candidates.push(`./foto-santri/${encodeURIComponent(cleanNis)}.jpeg`);
+                const encodedNis = encodeURIComponent(cleanNis);
+                candidates.push(`foto-santri/${encodedNis}.jpeg`);
+                candidates.push(`./foto-santri/${encodedNis}.jpeg`);
+                candidates.push(`foto-santri/${encodedNis}.jpg`);
+                candidates.push(`foto-santri/${encodedNis}.JPEG`);
+                candidates.push(`foto-santri/${encodedNis}.JPG`);
+                candidates.push(`foto-santri/${encodedNis}.png`);
             }
             if (sheetFotoUrl) {
                 candidates.push(sheetFotoUrl);
             }
-            return candidates;
+            return Array.from(new Set(candidates));
         }
 
         function applyPhotoWithFallback(imgEl, candidates, fallbackPhoto) {
@@ -2243,6 +2357,18 @@
             setTextIfExists('bio-kerja-ayah', kerjaAyah);
             setTextIfExists('bio-ibu', ibu);
             setTextIfExists('bio-kerja-ibu', kerjaIbu);
+        }
+
+        function renderCoverSection(session, indukRow, tingkatOverride = '', tahunOverride = '') {
+            const nama = getColValue(indukRow, ['NAMA SANTRI'], 3) || session.username || '-';
+            const nis = session.nis || getColValue(indukRow, ['NO. INDUK', 'NO INDUK'], 0) || '-';
+            const tingkat = tingkatOverride || session.tingkat || getColValue(indukRow, ['TINGKAT'], 7) || '-';
+            const tahun = tahunOverride || session.tahun || getColValue(indukRow, ['TAHUN'], 8) || '-';
+
+            setTextIfExists('cover-nama', nama);
+            setTextIfExists('cover-nis', nis);
+            setTextIfExists('cover-tingkat', tingkat);
+            setTextIfExists('cover-tahun', tahun);
         }
 
         // ===================================================================
@@ -2367,7 +2493,7 @@
         // 12. NAVIGASI TAB & INISIALISASI HALAMAN
         // ===================================================================
         function switchTab(tabName) {
-            ['biodata', 'raport', 'absensi'].forEach(name => {
+            ['cover', 'biodata', 'raport', 'absensi'].forEach(name => {
                 const sectionEl = document.getElementById(`tab-${name}`);
                 const btnEl = document.getElementById(`tab-btn-${name}`);
                 if (!sectionEl || !btnEl) return;
