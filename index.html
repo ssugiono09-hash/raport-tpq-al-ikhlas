@@ -119,23 +119,29 @@
 
                 <form id="login-form" class="space-y-4">
                     <div>
-                        <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                        <label for="username-search" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
                             Nama Santri (Username)
                         </label>
-                        <div class="relative">
+                        <div class="relative" id="student-lookup-wrapper">
                             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-                                <i class="fa-solid fa-user-graduate"></i>
+                                <i class="fa-solid fa-magnifying-glass"></i>
                             </span>
-                            <select id="username" name="username" required
-                                class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition">
-                                <option value="">Memuat daftar nama santri...</option>
-                            </select>
-                            <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 pointer-events-none">
-                                <i class="fa-solid fa-chevron-down text-xs"></i>
-                            </span>
+                            <input type="text" id="username-search" autocomplete="off"
+                                placeholder="Ketik huruf pertama nama santri..."
+                                class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:bg-white transition">
+                            <input type="hidden" id="username" name="username" required>
+                            <button type="button" id="clear-username-btn" aria-label="Hapus pilihan nama"
+                                class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-rose-600 transition">
+                                <i class="fa-solid fa-circle-xmark text-sm"></i>
+                            </button>
+
+                            <!-- Dropdown List Lookup Hasil Pencarian (Muncul setelah mengetik huruf pertama) -->
+                            <ul id="student-lookup-list"
+                                class="hidden absolute z-40 left-0 right-0 mt-1.5 max-h-56 overflow-y-auto bg-white border border-emerald-200 rounded-xl shadow-lg divide-y divide-slate-100 text-sm">
+                            </ul>
                         </div>
                         <div class="flex items-center justify-between mt-1.5 px-0.5">
-                            <p id="student-list-helper" class="text-[11px] text-slate-500">Pilih nama santri sesuai daftar tab Login.</p>
+                            <p id="student-list-helper" class="text-[11px] text-slate-500">Daftar muncul otomatis setelah mengetik huruf pertama.</p>
                             <button type="button" id="reload-students-btn" onclick="populateStudentDropdown(true)"
                                 class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1">
                                 <i id="reload-students-icon" class="fa-solid fa-rotate-right"></i>
@@ -744,6 +750,8 @@
         let currentSession = null;
         let isDemoMode = false;
         let cachedLoginRows = [];
+        let cachedStudentNames = [];
+        let activeLookupIndex = -1;
         let activeStudentBundle = null;
 
         const DEFAULT_TINGKAT_OPTIONS = [
@@ -1132,15 +1140,166 @@
             }
         }
 
+        function renderStudentLookupList(filterQuery = '') {
+            const listEl = document.getElementById('student-lookup-list');
+            const hiddenInput = document.getElementById('username');
+            const searchInput = document.getElementById('username-search');
+            const clearBtn = document.getElementById('clear-username-btn');
+            if (!listEl) return;
+
+            const queryNorm = norm(filterQuery);
+            activeLookupIndex = -1;
+            listEl.innerHTML = '';
+
+            if (clearBtn && searchInput) {
+                clearBtn.classList.toggle('hidden', !searchInput.value.trim());
+            }
+
+            // Sembunyikan dropdown jika belum ada huruf yang diketikkan
+            if (!queryNorm) {
+                listEl.classList.add('hidden');
+                return;
+            }
+
+            const filtered = cachedStudentNames.filter(name => norm(name).includes(queryNorm));
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <li class="px-4 py-3 text-xs text-slate-500 text-center">
+                        Nama santri "<strong>${escapeHtml(filterQuery)}</strong>" tidak ditemukan.
+                    </li>
+                `;
+                listEl.classList.remove('hidden');
+                return;
+            }
+
+            filtered.forEach((name, idx) => {
+                const li = document.createElement('li');
+                const isSelected = hiddenInput && norm(hiddenInput.value) === norm(name);
+                li.className = `px-4 py-2.5 cursor-pointer flex items-center justify-between gap-2 transition ${
+                    isSelected ? 'bg-emerald-50 text-emerald-900 font-semibold' : 'text-slate-700 hover:bg-emerald-50/70'
+                }`;
+                li.dataset.index = String(idx);
+                li.dataset.name = name;
+                li.innerHTML = `
+                    <span class="truncate">${escapeHtml(name)}</span>
+                    ${isSelected ? '<i class="fa-solid fa-check text-emerald-700 text-xs shrink-0"></i>' : ''}
+                `;
+                li.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    selectStudentFromLookup(name);
+                });
+                listEl.appendChild(li);
+            });
+
+            listEl.classList.remove('hidden');
+        }
+
+        function selectStudentFromLookup(name) {
+            const searchInput = document.getElementById('username-search');
+            const hiddenInput = document.getElementById('username');
+            const listEl = document.getElementById('student-lookup-list');
+            const clearBtn = document.getElementById('clear-username-btn');
+
+            if (searchInput) searchInput.value = name;
+            if (hiddenInput) hiddenInput.value = name;
+            if (clearBtn) clearBtn.classList.remove('hidden');
+            if (listEl) listEl.classList.add('hidden');
+            activeLookupIndex = -1;
+            hideLoginAlert();
+
+            const pwInput = document.getElementById('password');
+            if (pwInput) pwInput.focus();
+        }
+
+        function setupStudentLookupEvents() {
+            const wrapper = document.getElementById('student-lookup-wrapper');
+            const searchInput = document.getElementById('username-search');
+            const hiddenInput = document.getElementById('username');
+            const listEl = document.getElementById('student-lookup-list');
+            const clearBtn = document.getElementById('clear-username-btn');
+
+            if (!searchInput || !listEl || searchInput.dataset.bound === 'true') return;
+            searchInput.dataset.bound = 'true';
+
+            searchInput.addEventListener('focus', () => {
+                if (norm(searchInput.value)) {
+                    renderStudentLookupList(searchInput.value);
+                } else {
+                    listEl.classList.add('hidden');
+                }
+            });
+
+            searchInput.addEventListener('input', () => {
+                const typed = searchInput.value;
+                const exactMatch = cachedStudentNames.find(n => norm(n) === norm(typed));
+                if (hiddenInput) {
+                    hiddenInput.value = exactMatch || '';
+                }
+                renderStudentLookupList(typed);
+            });
+
+            searchInput.addEventListener('keydown', (e) => {
+                const items = Array.from(listEl.querySelectorAll('li[data-name]'));
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (listEl.classList.contains('hidden')) {
+                        if (norm(searchInput.value)) {
+                            renderStudentLookupList(searchInput.value);
+                        }
+                        return;
+                    }
+                    if (items.length > 0) {
+                        activeLookupIndex = (activeLookupIndex + 1) % items.length;
+                        items.forEach((el, i) => el.classList.toggle('bg-emerald-100', i === activeLookupIndex));
+                        items[activeLookupIndex].scrollIntoView({ block: 'nearest' });
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (items.length > 0) {
+                        activeLookupIndex = (activeLookupIndex - 1 + items.length) % items.length;
+                        items.forEach((el, i) => el.classList.toggle('bg-emerald-100', i === activeLookupIndex));
+                        items[activeLookupIndex].scrollIntoView({ block: 'nearest' });
+                    }
+                } else if (e.key === 'Enter') {
+                    if (!listEl.classList.contains('hidden') && items.length > 0) {
+                        e.preventDefault();
+                        const chosenIdx = activeLookupIndex >= 0 ? activeLookupIndex : 0;
+                        const chosenName = items[chosenIdx].dataset.name;
+                        if (chosenName) selectStudentFromLookup(chosenName);
+                    }
+                } else if (e.key === 'Escape') {
+                    listEl.classList.add('hidden');
+                }
+            });
+
+            clearBtn?.addEventListener('click', () => {
+                searchInput.value = '';
+                if (hiddenInput) hiddenInput.value = '';
+                clearBtn.classList.add('hidden');
+                listEl.classList.add('hidden');
+                searchInput.focus();
+            });
+
+            document.addEventListener('click', (e) => {
+                if (wrapper && !wrapper.contains(e.target)) {
+                    listEl.classList.add('hidden');
+                }
+            });
+        }
+
         async function populateStudentDropdown(isManualReload = false) {
-            const selectEl = document.getElementById('username');
+            const searchInput = document.getElementById('username-search');
+            const hiddenInput = document.getElementById('username');
             const helperEl = document.getElementById('student-list-helper');
             const iconEl = document.getElementById('reload-students-icon');
-            if (!selectEl) return;
+            if (!searchInput) return;
+
+            setupStudentLookupEvents();
 
             if (iconEl) iconEl.classList.add('fa-spin');
-            selectEl.disabled = true;
-            selectEl.innerHTML = '<option value="">Memuat daftar nama santri...</option>';
+            searchInput.disabled = true;
+            searchInput.placeholder = 'Memuat daftar nama santri...';
 
             try {
                 const parsed = await fetchSheetData(SPREADSHEET_AKADEMIK_ID, 'Login');
@@ -1158,24 +1317,28 @@
                 });
 
                 names.sort((a, b) => a.localeCompare(b, 'id'));
+                cachedStudentNames = names;
 
-                selectEl.innerHTML = '<option value="">-- Pilih Nama Santri --</option>';
-                names.forEach(name => {
-                    const opt = document.createElement('option');
-                    opt.value = name;
-                    opt.textContent = name;
-                    selectEl.appendChild(opt);
-                });
+                if (hiddenInput && hiddenInput.value) {
+                    const stillExists = names.find(n => norm(n) === norm(hiddenInput.value));
+                    if (!stillExists) {
+                        hiddenInput.value = '';
+                        searchInput.value = '';
+                    }
+                }
+
+                searchInput.placeholder = 'Ketik beberapa huruf nama santri...';
 
                 if (helperEl) {
-                    helperEl.textContent = `${names.length} nama santri dimuat dari tab Login.`;
+                    helperEl.textContent = `${names.length} nama santri siap dicari (ketik untuk memfilter).`;
                 }
                 if (isManualReload) {
                     hideLoginAlert();
                 }
             } catch (err) {
                 console.error(err);
-                selectEl.innerHTML = '<option value="">Gagal memuat daftar santri</option>';
+                cachedStudentNames = [];
+                searchInput.placeholder = 'Gagal memuat daftar santri';
                 if (helperEl) {
                     helperEl.textContent = 'Periksa akses publik Google Sheets tab Login lalu klik Muat ulang.';
                 }
@@ -1183,7 +1346,7 @@
                     showLoginAlert('Gagal memuat daftar nama santri dari Google Sheets. Pastikan spreadsheet diatur publik (Viewer).');
                 }
             } finally {
-                selectEl.disabled = false;
+                searchInput.disabled = false;
                 if (iconEl) iconEl.classList.remove('fa-spin');
             }
         }
@@ -1424,13 +1587,16 @@
             e.preventDefault();
             hideLoginAlert();
 
-            const usernameVal = document.getElementById('username').value.trim();
+            const hiddenUsername = document.getElementById('username').value.trim();
+            const typedUsername = (document.getElementById('username-search')?.value || '').trim();
+            const exactMatchedName = cachedStudentNames.find(n => norm(n) === norm(typedUsername)) || '';
+            const usernameVal = hiddenUsername || exactMatchedName || typedUsername;
             const passwordVal = document.getElementById('password').value.trim();
             const rememberVal = document.getElementById('remember-session').checked;
             const btnLogin = document.getElementById('btn-login');
 
             if (!usernameVal) {
-                showLoginAlert('Silakan pilih nama santri terlebih dahulu.');
+                showLoginAlert('Silakan ketik dan pilih nama santri dari daftar terlebih dahulu.');
                 return;
             }
             if (!passwordVal) {
